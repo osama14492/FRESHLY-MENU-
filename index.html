@@ -234,9 +234,6 @@
     <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة أو الاسم *</label>
     <input id="customerRoomInput" placeholder="مثال: غرفة 105 أو طاولة 3">
 
-    <label style="font-size:12px;font-weight:800;">رقم الهاتف / واتساب (اختياري)</label>
-    <input id="customerPhoneInput" placeholder="اختياري">
-
     <label style="font-size:12px;font-weight:800;">ملاحظات الطلب (سكر / ثلج / حجم)</label>
     <input id="customerNoteInput" placeholder="مثال: سكر خفيف، ثلج وسط">
 
@@ -584,7 +581,6 @@ async function sendPublicOrder() {
     status: "pending",
     customer,
     customerName: customer,
-    customerPhone: (document.getElementById("customerPhoneInput").value || "").trim(),
     note: (document.getElementById("customerNoteInput").value || "").trim(),
     createdAt: now.toISOString(),
     date: now.toISOString().slice(0, 10),
