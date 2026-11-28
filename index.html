@@ -1,313 +1,232 @@
-const FRESHLY_FIREBASE_ORDER_SYNC_V1 = true;
-const FRESHLY_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU",
-  authDomain: "freshly-pos.firebaseapp.com",
-  projectId: "freshly-pos",
-  storageBucket: "freshly-pos.firebasestorage.app",
-  messagingSenderId: "92150322225",
-  appId: "1:92150322225:web:ced60779ef510197863110",
-  databaseURL: "https://freshly-pos-default-rtdb.firebaseio.com"
-};
-
-let freshlyFirebaseAuth = null;
-let freshlyFirebaseDb = null;
-let freshlyPendingOrdersRef = null;
-let freshlyFirebaseListenerStarted = false;
-let freshlyFirebaseSdkLoading = false;
-let freshlySyncInFlight = false;
-
-function loadFreshlyFirebaseScript(src) {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[src="' + src + '"]');
-    if (existing) {
-      if (existing.dataset.loaded === "1") {
-        resolve();
-        return;
-      }
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("تعذر تحميل مكتبة Firebase.")), { once: true });
-      return;
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#087bbd">
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
+  <style>
+    :root {
+      --blue: #087bbd;
+      --deep: #063d70;
+      --ink: #07345b;
+      --panel: rgba(255,255,255,0.92);
+      --gold: #f4c35b;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
     }
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.onload = () => {
-      script.dataset.loaded = "1";
-      resolve();
-    };
-    script.onerror = () => reject(new Error("تعذر تحميل مكتبة Firebase."));
-    document.head.appendChild(script);
-  });
-}
-
-async function ensureFreshlyFirebaseSdk() {
-  if (freshlyFirebaseSdkLoading) return;
-  if (!navigator.onLine) {
-    setFirebaseSyncStatus("بانتظار اتصال الإنترنت لتفعيل استقبال طلبات QR.");
-    return;
-  }
-  freshlyFirebaseSdkLoading = true;
-  try {
-    if (!window.firebase) {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js");
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Tahoma, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #67d0f4 0%, #e7f8ff 48%, #087dbb 100%) fixed;
+      padding-bottom: 84px;
     }
-    if (!window.firebase || typeof window.firebase.auth !== "function") {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js");
+    body:before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(0,82,140,.16), rgba(0,112,174,.28)),
+                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
+      opacity: .32;
     }
-    if (!window.firebase || typeof window.firebase.database !== "function") {
-      await loadFreshlyFirebaseScript("https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js");
+    .wrap { max-width: 1120px; margin: auto; padding: 12px; }
+    .head {
+      background: linear-gradient(110deg, rgba(3,65,113,.82), rgba(0,142,190,.46)),
+                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
+      border: 2px solid #fff;
+      border-radius: 22px;
+      padding: 16px 12px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(3,70,106,.32);
     }
-    initFreshlyFirebase();
-  } catch (error) {
-    setFirebaseSyncStatus("تعذر تحميل الاتصال؛ سيُعاد المحاولة عند عودة الإنترنت.");
-  } finally {
-    freshlyFirebaseSdkLoading = false;
-  }
-}
-
-function setFirebaseSyncStatus(message, good = false) {
-  const el = document.getElementById("firebaseSyncStatus");
-  if (!el) return;
-  el.textContent = "حالة المزامنة: " + message;
-  el.style.color = good ? "#15803d" : "#b45309";
-}
-
-function initFreshlyFirebase() {
-  if (!window.firebase) {
-    setFirebaseSyncStatus("مكتبات الاتصال غير متاحة؛ التطبيق المحلي ما زال يعمل.");
-    return false;
-  }
-  try {
-    if (!firebase.apps.length) {
-      firebase.initializeApp(FRESHLY_FIREBASE_CONFIG);
+    .brand-main {
+      font-size: clamp(28px, 6.5vw, 46px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #064f86, 0 6px 14px rgba(0,25,52,.45);
     }
-    freshlyFirebaseAuth = firebase.auth();
-    freshlyFirebaseDb = firebase.database();
-    if (!freshlyFirebaseAuth._freshlyAuthHookAttached) {
-      freshlyFirebaseAuth._freshlyAuthHookAttached = true;
-      freshlyFirebaseAuth.onAuthStateChanged(user => {
-        if (user) {
-          startFreshlyPendingOrderListener();
-          syncPendingOrdersOnce();
-        } else {
-          stopFreshlyPendingOrderListener();
-          setFirebaseSyncStatus("لم يتم تسجيل الدخول إلى حساب استقبال الطلبات.");
-        }
-      }, error => {
-        setFirebaseSyncStatus("تعذر التحقق من الحساب: " + error.message);
-      });
-    } else if (freshlyFirebaseAuth.currentUser) {
-      startFreshlyPendingOrderListener();
-      syncPendingOrdersOnce();
+    .brand-sub { font-weight: 800; font-size: 13px; color: #ffe79e; margin-top: 3px; }
+    .brand-tag { font-style: italic; font-size: 13px; color: #eefaff; margin-top: 2px; }
+    .top-meta {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
     }
-    return true;
-  } catch (error) {
-    setFirebaseSyncStatus("فشل تهيئة Firebase: " + error.message);
-    return false;
-  }
-}
-
-async function connectFirebaseOrderSync() {
-  if (!initFreshlyFirebase()) return;
-  const emailEl = document.getElementById("firebaseSyncEmail");
-  const passEl = document.getElementById("firebaseSyncPassword");
-  const email = ((emailEl && emailEl.value) || "").trim();
-  const password = (passEl && passEl.value) || "";
-  if (!email || !password) {
-    setFirebaseSyncStatus("أدخل بريد وكلمة مرور حساب Firebase المصرح لهما.");
-    return;
-  }
-  setFirebaseSyncStatus("جارٍ التحقق من الحساب...");
-  try {
-    await freshlyFirebaseAuth.signInWithEmailAndPassword(email, password);
-    if (passEl) passEl.value = "";
-    setFirebaseSyncStatus("تم تسجيل الدخول؛ جارٍ ربط شاشة الطلبات.", true);
-    startFreshlyPendingOrderListener();
-    await syncPendingOrdersOnce();
-  } catch (error) {
-    setFirebaseSyncStatus("تعذر تسجيل الدخول: " + error.message);
-  }
-}
-
-async function disconnectFirebaseOrderSync() {
-  try {
-    stopFreshlyPendingOrderListener();
-    if (freshlyFirebaseAuth) await freshlyFirebaseAuth.signOut();
-    setFirebaseSyncStatus("تم تسجيل الخروج من المزامنة.");
-  } catch (error) {
-    setFirebaseSyncStatus("تعذر تسجيل الخروج: " + error.message);
-  }
-}
-
-function stopFreshlyPendingOrderListener() {
-  if (freshlyPendingOrdersRef) {
-    freshlyPendingOrdersRef.off("child_added");
-    freshlyPendingOrdersRef = null;
-  }
-  freshlyFirebaseListenerStarted = false;
-}
-
-function openFreshlyNotificationSettings() {
-  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.openNotificationSettings === "function") {
-    window.FreshlyNotifications.openNotificationSettings();
-  } else {
-    alert("افتح إعدادات الهاتف ثم التطبيقات ثم FRESHLY PREMIER ثم الإشعارات وفعّل السماح.");
-  }
-}
-
-function testFreshlyNotification() {
-  if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
-    window.FreshlyNotifications.showOrderNotification("Freshly — اختبار إشعار", "الإشعارات تعمل على هذا الهاتف.");
-    alert("تم إرسال إشعار تجريبي. إذا لم يظهر، راجع السماح بالإشعارات من إعدادات الهاتف.");
-  } else {
-    alert("ميزة الإشعارات غير متاحة في هذه النسخة.");
-  }
-}
-
-function importFreshlyMenuOrder(snapshot, options = {}) {
-  const silent = Boolean(options.silent);
-  const remote = snapshot && typeof snapshot.val === "function" ? snapshot.val() : snapshot;
-  if (!remote || remote.source !== "freshly-public-menu") return false;
-  const statusVal = String(remote.status || "pending").toLowerCase();
-  if (statusVal === "delivered" || statusVal === "cancelled" || statusVal === "paid") return false;
-
-  const id = String(remote.id || (snapshot && snapshot.key) || "").trim();
-  if (!id) return false;
-  if (Array.isArray(state.orders) && state.orders.some(order => String(order.id) === id)) {
-    return false;
-  }
-
-  const rawItems = Array.isArray(remote.cart)
-    ? remote.cart
-    : (remote.items && Array.isArray(remote.items)
-        ? remote.items
-        : Object.values(remote.cart || remote.items || {}));
-
-  const items = rawItems.map(item => {
-    const price = Number(item.priceEGP !== undefined ? item.priceEGP : (item.price || 0));
-    return {
-      id: String(item.id || item.itemId || ""),
-      itemId: String(item.itemId || item.id || ""),
-      name: String(item.name || "صنف من المنيو"),
-      qty: Math.max(1, Number(item.qty || 1)),
-      priceEGP: isNaN(price) ? 0 : price,
-      size: item.size || "كبير",
-      sugar: item.sugar || "عادي",
-      ice: item.ice || "وسط",
-      note: item.note || ""
-    };
-  });
-
-  const computedSum = items.reduce((sum, item) => sum + item.priceEGP * item.qty, 0);
-  const rawTotal = remote.total !== undefined ? remote.total : (remote.totalEGP !== undefined ? remote.totalEGP : computedSum);
-  const totalEGP = isNaN(Number(rawTotal)) ? computedSum : Number(rawTotal);
-  const createdAt = remote.createdAt || new Date().toISOString();
-
-  const order = {
-    id: id,
-    createdAt: createdAt,
-    dateStr: remote.date || String(createdAt).slice(0, 10),
-    timeStr: remote.time || new Date(createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
-    room: String(remote.customer || remote.customerName || "طلب من منيو QR"),
-    note: [remote.note || "", remote.customerPhone ? "هاتف: " + remote.customerPhone : ""].filter(Boolean).join(" · "),
-    payMethod: remote.payMethod || "cash",
-    status: "pending",
-    totalEGP: totalEGP,
-    items: items,
-    source: "freshly-public-menu"
-  };
-
-  if (!Array.isArray(state.orders)) state.orders = [];
-  state.orders.unshift(order);
-  if (typeof addAudit === "function") addAudit("استقبال طلب من منيو QR " + id);
-  if (typeof saveState === "function") saveState();
-  if (typeof renderAll === "function") renderAll();
-  setFirebaseSyncStatus("متصل — تم استقبال الطلب " + id, true);
-
-  if (!silent) {
-    try {
-      if (window.FreshlyNotifications && typeof window.FreshlyNotifications.showOrderNotification === "function") {
-        window.FreshlyNotifications.showOrderNotification("طلب جديد من Freshly", "وصل طلب جديد: " + id + " — " + (typeof formatMoneyFromEGP === "function" ? formatMoneyFromEGP(totalEGP) : totalEGP + " EGP"));
-      }
-    } catch (_) {}
-    try {
-      if (typeof playOrderTone === "function") playOrderTone();
-    } catch (_) {}
-  }
-  return true;
-}
-
-async function syncPendingOrdersOnce() {
-  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
-  if (freshlySyncInFlight) return;
-  freshlySyncInFlight = true;
-  try {
-    const snap = await freshlyFirebaseDb.ref("pendingOrders").once("value");
-    let importedCount = 0;
-    if (snap && snap.exists()) {
-      snap.forEach(childSnap => {
-        if (importFreshlyMenuOrder(childSnap, { silent: false })) {
-          importedCount++;
-        }
-      });
+    .pill {
+      border: 1px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.92);
+      color: var(--deep);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
     }
-    if (importedCount > 0) {
-      setFirebaseSyncStatus("متصل — تمت مزامنة " + importedCount + " طلب جديد", true);
-    } else {
-      setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
+    .pill.active {
+      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
+      color: var(--deep);
     }
-  } catch (error) {
-    setFirebaseSyncStatus("تعذر مزامنة الطلبات المعلقة: " + error.message);
-  } finally {
-    freshlySyncInFlight = false;
-  }
-}
-
-function startFreshlyPendingOrderListener() {
-  if (!freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
-  if (freshlyFirebaseListenerStarted && freshlyPendingOrdersRef) return;
-  stopFreshlyPendingOrderListener();
-  freshlyFirebaseListenerStarted = true;
-  freshlyPendingOrdersRef = freshlyFirebaseDb.ref("pendingOrders");
-  freshlyPendingOrdersRef.on("child_added", snap => {
-    importFreshlyMenuOrder(snap, { silent: false });
-  }, error => {
-    freshlyFirebaseListenerStarted = false;
-    setFirebaseSyncStatus("رفضت قاعدة البيانات القراءة: " + error.message + " — راجع صلاحية حساب Firebase.");
-  });
-  setFirebaseSyncStatus("متصل — في انتظار طلبات المنيو.", true);
-}
-
-async function finishFirebaseMenuOrder(order, finalStatus) {
-  if (!order || !String(order.id || "").startsWith("WEB-") || !freshlyFirebaseDb || !freshlyFirebaseAuth || !freshlyFirebaseAuth.currentUser) return;
-  const id = String(order.id);
-  const now = new Date().toISOString();
-  const trackingStatus = finalStatus === "paid" ? "delivered" : "cancelled";
-  try {
-    await freshlyFirebaseDb.ref("orderTracking/" + id).update({ status: trackingStatus, updatedAt: now });
-    await freshlyFirebaseDb.ref("pendingOrders/" + id).remove();
-    setFirebaseSyncStatus("تم تحديث حالة طلب المنيو " + id, true);
-  } catch (error) {
-    console.error("Firebase menu order finalization failed:", error);
-    setFirebaseSyncStatus("تعذر إغلاق الطلب على Firebase؛ الطلب محفوظ للمراجعة: " + error.message);
-  }
-}
-
-if (!window._freshlySyncHooksAttached) {
-  window._freshlySyncHooksAttached = true;
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && navigator.onLine) {
-      ensureFreshlyFirebaseSdk();
-      if (freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
-        startFreshlyPendingOrderListener();
-        syncPendingOrdersOnce();
-      }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin: 10px 0; padding: 10px 12px; border-radius: 16px;
+      background: var(--panel); border: 2px solid #fff; font-size: 12px; font-weight: 700;
     }
-  });
-  window.addEventListener("focus", () => {
-    if (navigator.onLine && freshlyFirebaseAuth && freshlyFirebaseAuth.currentUser) {
-      startFreshlyPendingOrderListener();
-      syncPendingOrdersOnce();
+    .panel {
+      background: var(--panel);
+      border: 2px solid #fff;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(6,79,120,.16);
     }
-  });
-}
+    .daily-box {
+      border: 2px solid #fff;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(3,94,153,.94), rgba(0,165,207,.85));
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid #d6f1ff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1.1;
+      object-fit: contain;
+      background: linear-gradient(145deg, #eafaff, #c9edff);
+      padding: 6px;
+    }
+    .card-body { padding: 9px; }
+    .card-title { font-weight: 800; font-size: 13px; color: var(--deep); min-height: 34px; }
+    .card-price { font-weight: 900; color: var(--blue); margin: 6px 0; font-size: 13px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn.gold { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.warn { background: var(--warn); color: #fff; }
+    .btn.bad { background: var(--bad); color: #fff; }
+    .btn.ghost { background: #e3f4fd; color: var(--deep); border: 1px solid #b5e2fa; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .filters button {
+      border: 1px solid #a9e7ff;
+      background: #fff;
+      color: var(--deep);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filters button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #b8e3f8;
+      background: #fff;
+      color: var(--deep);
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .stat { background: #f2faff; border: 1px solid #cbe9f8; border-radius: 14px; padding: 10px; }
+    .stat b { display: block; font-size: 16px; color: var(--deep); margin-top: 4px; }
+    .list-item {
+      background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: linear-gradient(180deg, #075796, #043661);
+      border-top: 2px solid #fff;
+      padding: 6px 4px;
+    }
+    .nav button {
+      background: transparent; border: 0; color: #d8f2ff;
+      font-weight: 800; font-size: 11px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    }
+    .nav button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(2,31,58,.65);
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
+      background: #f7fcff; border: 2px solid #fff; border-radius: 20px; padding: 14px;
+    }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 80;
+      background: linear-gradient(180deg, #063d70, #087bbd);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lock-screen.open { display: flex; }
+    .lock-card {
+      width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div style="font-weight:900;font-size:20px;color:#063d70;">FRESHLY · PREMIER</div>
+    <div style="font-size:12px;color:#475569;margin:4px 0 12px;">أدخل رمز الدخول (PIN) لفتح النظام</div>
+    <select id="lockUserSelect"></select>
+    <input type="password" id="lockPinInput" placeholder="رمز PIN" inputmode="numeric">
+    <button class="btn" style="width:100%;" onclick="unlockApp()">دخول</button>
+    <div id="lockError" style="color:#b91c1c;font-size:12px;font-weight:800;margin-top:8px;"></div>
+  </div>
+</div>
+
+<header class="wrap">
+  <div class="head">
+    <div class="brand-main">FRESHLY</div>
+    <div class="brand-sub">PREMIER BEVERIDGE CO</div>
+    <div class="brand-tag">Good Drinks... Good Mood</div>
+
+    <div class="top-meta" id="langBar">
+      <button class="pill active" data-lang="ar" onclick="setLang('ar')">العربية</button>
+      <button class="pill" data-lang="en" onclick="setLang('en')">English</button>
+      <button class="pill" data-lang="de" onclick="setLang('de')">Deutsch</button>
+      <button class="pill" data-lang="fr" onclick="setLang('fr')">Français</button>
+      <button class="pill" data-lang="ru" onclick="setLang('ru')">Русский</button>
+    </div>
+
+    <div class="top-meta" id="currBar">
+      <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
+      <button class="pill" data-curr="
