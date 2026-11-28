@@ -4,16 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#087bbd">
+  <title>FRESHLY · PREMIER BEVERIDGE CO — Menu</title>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-  <title>FRESHLY · PREMIER BEVERIDGE CO</title>
   <style>
     :root {
       --blue: #087bbd;
       --deep: #063d70;
       --ink: #07345b;
-      --panel: rgba(255,255,255,0.92);
+      --panel: rgba(255,255,255,0.93);
       --gold: #f4c35b;
       --ok: #15803d;
       --warn: #b45309;
@@ -25,7 +24,7 @@
       font-family: Arial, Tahoma, sans-serif;
       color: var(--ink);
       background: linear-gradient(180deg, #67d0f4 0%, #e7f8ff 48%, #087dbb 100%) fixed;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
     body:before {
       content: "";
@@ -38,7 +37,7 @@
     }
     .wrap { max-width: 1120px; margin: auto; padding: 12px; }
     .head {
-      background: linear-gradient(110deg, rgba(3,65,113,.82), rgba(0,142,190,.46)),
+      background: linear-gradient(110deg, rgba(3,65,113,.84), rgba(0,142,190,.52)),
                   url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
       border: 2px solid #fff;
       border-radius: 22px;
@@ -73,11 +72,6 @@
       background: linear-gradient(145deg, #ffe8a8, #f3b83e);
       color: var(--deep);
     }
-    .status-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      margin: 10px 0; padding: 10px 12px; border-radius: 16px;
-      background: var(--panel); border: 2px solid #fff; font-size: 12px; font-weight: 700;
-    }
     .panel {
       background: var(--panel);
       border: 2px solid #fff;
@@ -86,13 +80,22 @@
       margin-bottom: 14px;
       box-shadow: 0 8px 20px rgba(6,79,120,.16);
     }
-    .daily-box {
-      border: 2px solid #fff;
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, rgba(3,94,153,.94), rgba(0,165,207,.85));
-      color: #fff;
+    .filters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .filters button {
+      border: 1px solid #a9e7ff;
+      background: #fff;
+      color: var(--deep);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filters button.active {
+      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
     }
     .grid {
       display: grid;
@@ -124,32 +127,18 @@
     .btn {
       border: 0;
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
       background: var(--blue);
       color: #fff;
     }
-    .btn.gold { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
     .btn.ok { background: var(--ok); color: #fff; }
     .btn.warn { background: var(--warn); color: #fff; }
     .btn.bad { background: var(--bad); color: #fff; }
     .btn.ghost { background: #e3f4fd; color: var(--deep); border: 1px solid #b5e2fa; }
-    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
-    .filters button {
-      border: 1px solid #a9e7ff;
-      background: #fff;
-      color: var(--deep);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .filters button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 9px 11px;
       border-radius: 12px;
@@ -160,59 +149,36 @@
       font-size: 13px;
       margin-bottom: 8px;
     }
-    .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .stat { background: #f2faff; border: 1px solid #cbe9f8; border-radius: 14px; padding: 10px; }
-    .stat b { display: block; font-size: 16px; color: var(--deep); margin-top: 4px; }
     .list-item {
       background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(5, 1fr);
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: linear-gradient(180deg, #075796, #043661);
       border-top: 2px solid #fff;
-      padding: 6px 4px;
+      padding: 10px 14px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-    .nav button {
-      background: transparent; border: 0; color: #d8f2ff;
-      font-weight: 800; font-size: 11px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
-    }
-    .nav button.active { background: linear-gradient(145deg, #ffe8a8, #f3b83e); color: var(--deep); }
     .modal-bg {
-      position: fixed; inset: 0; z-index: 50; background: rgba(2,31,58,.65);
+      position: fixed; inset: 0; z-index: 60; background: rgba(2,31,58,.65);
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-bg.open { display: flex; }
     .modal-card {
-      width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
+      width: min(520px, 100%); max-height: 88vh; overflow-y: auto;
       background: #f7fcff; border: 2px solid #fff; border-radius: 20px; padding: 14px;
     }
-    .lock-screen {
-      position: fixed; inset: 0; z-index: 80;
-      background: linear-gradient(180deg, #063d70, #087bbd);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+    .status-msg {
+      font-size: 12px; font-weight: 800; margin-top: 8px; line-height: 1.6;
     }
-    .lock-screen.open { display: flex; }
-    .lock-card {
-      width: min(400px, 100%); background: #fff; border-radius: 22px; padding: 18px; text-align: center;
-    }
-    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-<div class="lock-screen" id="lockScreen">
-  <div class="lock-card">
-    <div style="font-weight:900;font-size:20px;color:#063d70;">FRESHLY · PREMIER</div>
-    <div style="font-size:12px;color:#475569;margin:4px 0 12px;">أدخل رمز الدخول (PIN) لفتح النظام</div>
-    <select id="lockUserSelect"></select>
-    <input type="password" id="lockPinInput" placeholder="رمز PIN" inputmode="numeric">
-    <button class="btn" style="width:100%;" onclick="unlockApp()">دخول</button>
-    <div id="lockError" style="color:#b91c1c;font-size:12px;font-weight:800;margin-top:8px;"></div>
-  </div>
-</div>
-
 <header class="wrap">
   <div class="head">
     <div class="brand-main">FRESHLY</div>
@@ -229,4 +195,441 @@
 
     <div class="top-meta" id="currBar">
       <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
-      <button class="pill" data-curr="
+      <button class="pill" data-curr="USD" onclick="setCurr('USD')">USD</button>
+      <button class="pill" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <input id="searchInput" type="search" placeholder="ابحث عن مشروب أو طبق فاكهة..." oninput="renderMenu()">
+    <div class="filters" id="categoryFilters"></div>
+    <div class="grid" id="menuGrid"></div>
+  </section>
+
+  <section class="panel" id="orderTrackingSection" style="display:none;">
+    <h3 style="margin:0 0 8px;">📡 متابعة حالة طلبك</h3>
+    <div id="orderTrackingBox"></div>
+  </section>
+</main>
+
+<div class="cart-bar">
+  <div>
+    <div id="cartCountLabel" style="font-weight:900;font-size:13px;">السلة: 0 صنف</div>
+    <div id="cartTotalLabel" style="font-size:12px;color:#ffe79e;">الإجمالي: 0 ج.م</div>
+  </div>
+  <button class="btn" style="background:linear-gradient(145deg,#ffe8a8,#f3b83e);color:#063d70;" onclick="openCartModal()">عرض السلة وإرسال الطلب</button>
+</div>
+
+<div class="modal-bg" id="cartModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>سلة الطلب</strong>
+      <button class="btn ghost" onclick="closeCartModal()">✕</button>
+    </div>
+    <div id="cartLinesBox"></div>
+    <div id="cartModalTotal" style="font-weight:900;font-size:15px;margin:10px 0;"></div>
+
+    <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة أو الاسم *</label>
+    <input id="customerRoomInput" placeholder="مثال: غرفة 105 أو طاولة 3">
+
+    <label style="font-size:12px;font-weight:800;">رقم الهاتف / واتساب (اختياري)</label>
+    <input id="customerPhoneInput" placeholder="اختياري">
+
+    <label style="font-size:12px;font-weight:800;">ملاحظات الطلب (سكر / ثلج / حجم)</label>
+    <input id="customerNoteInput" placeholder="مثال: سكر خفيف، ثلج وسط">
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn ok" id="sendOrderBtn" style="flex:1;" onclick="sendPublicOrder()">إرسال الطلب الآن</button>
+      <button class="btn ghost" onclick="clearPublicCart()">تفريغ السلة</button>
+    </div>
+    <div id="orderSubmitStatus" class="status-msg"></div>
+  </div>
+</div>
+
+<script>
+const FRESHLY_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBMH6XnDvVzd_bRYdjq3AKWMq0IqP7F8WU",
+  authDomain: "freshly-pos.firebaseapp.com",
+  projectId: "freshly-pos",
+  storageBucket: "freshly-pos.firebasestorage.app",
+  messagingSenderId: "92150322225",
+  appId: "1:92150322225:web:ced60779ef510197863110",
+  databaseURL: "https://freshly-pos-default-rtdb.firebaseio.com"
+};
+
+const CATEGORIES = [
+  { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshake", de: "Milchshake", fr: "Milkshake", ru: "Милкшейк" } },
+  { id: "iced_coffee", names: { ar: "آيس كوفي", en: "Iced Coffee", de: "Eiskaffee", fr: "Café Glacé", ru: "Айс Кофе" } },
+  { id: "fresh_juice", names: { ar: "عصائر فريش", en: "Fresh Juices", de: "Frische Säfte", fr: "Jus Frais", ru: "Свежие соки" } },
+  { id: "fruit_platters", names: { ar: "أطباق فاكهة فريش", en: "Fruit Platters", de: "Obstteller", fr: "Assiettes Fruits", ru: "Фруктовые тарелки" } },
+  { id: "matcha", names: { ar: "الماتشا", en: "Matcha", de: "Matcha", fr: "Matcha", ru: "Матча" } },
+  { id: "frappe", names: { ar: "فرابيه", en: "Frappe", de: "Frappé", fr: "Frappé", ru: "Фраппе" } },
+  { id: "iced_tea", names: { ar: "آيس تي", en: "Iced Tea", de: "Eistee", fr: "Thé Glacé", ru: "Айс Ти" } },
+  { id: "smoothie", names: { ar: "سموزي", en: "Smoothie", de: "Smoothie", fr: "Smoothie", ru: "Смузи" } },
+  { id: "mojito", names: { ar: "موهيتو", en: "Mojito", de: "Mojito", fr: "Mojito", ru: "Мохито" } },
+  { id: "hot_drinks", names: { ar: "مشروبات ساخنة", en: "Hot Drinks", de: "Heißgetränke", fr: "Boissons Chaudes", ru: "Горячие напитки" } },
+  { id: "soft_drinks", names: { ar: "سوفت درينكس", en: "Soft Drinks", de: "Softdrinks", fr: "Boissons Fraîches", ru: "Напитки" } },
+  { id: "asian_drinks", names: { ar: "مشروبات آسيوية", en: "Asian Drinks", de: "Asiatische Getränke", fr: "Boissons Asiatiques", ru: "Азиатские напитки" } },
+  { id: "energy_refresh", names: { ar: "الطاقة والانتعاش", en: "Energy & Refreshment", de: "Energie", fr: "Énergie", ru: "Энергия" } }
+];
+
+const ITEMS = [
+  ["ms_mango","milkshake",300,"ميلك شيك : مانجو","Milkshake : Mango","images/ms_mango.webp"],
+  ["ms_strawberry","milkshake",300,"ميلك شيك : فراولة","Milkshake : Strawberry","images/ms_strawberry.webp"],
+  ["ms_chocolate","milkshake",300,"ميلك شيك : شيكولاتة","Milkshake : Chocolate","images/ms_chocolate.webp"],
+  ["ms_caramel","milkshake",300,"ميلك شيك : كراميل","Milkshake : Caramel","images/ms_caramel.webp"],
+  ["ms_oreo","milkshake",300,"ميلك شيك : اوريو","Milkshake : Oreo","images/ms_oreo.webp"],
+  ["ms_passion","milkshake",300,"ميلك شيك : باشون فروت","Milkshake : Passion Fruit","images/ms_passion.webp"],
+  ["ms_kiwi","milkshake",300,"ميلك شيك : كيوي","Milkshake : Kiwi","images/ms_kiwi.jpg"],
+  ["ms_pina","milkshake",300,"ميلك شيك : بينا كولادا","Milkshake : Pina Colada","images/ms_pina.jpg"],
+  ["ms_pineapple","milkshake",300,"ميلك شيك : أناناس","Milkshake : Pineapple","images/ms_pineapple.jpg"],
+  ["ms_blueberry","milkshake",300,"ميلك شيك : بلوبيري","Milkshake : Blueberry","images/ms_blueberry.webp"],
+  ["ms_mixberry","milkshake",300,"ميلك شيك : ميكس بيري","Milkshake : Mix Berry","images/ms_mixberry.jpg"],
+  ["ms_pistachio","milkshake",300,"ميلك شيك : بستاشيو","Milkshake : Pistachio","images/ms_pistachio.webp"],
+  ["ms_lotus","milkshake",300,"ميلك شيك : لوتس","Milkshake : Lotus","images/ms_lotus.webp"],
+  ["ic_pistachio","iced_coffee",300,"آيس كوفي : بستاشيو","Iced Coffee : Pistachio","images/ic_pistachio.jpg"],
+  ["ic_caramel_hazelnut","iced_coffee",300,"آيس كوفي : كراميل بندق","Iced Coffee : Caramel Hazelnut","images/ic_caramel_hazelnut.jpg"],
+  ["ic_mocha","iced_coffee",300,"آيس كوفي : آيس موكا","Iced Coffee : Iced Mocha","images/ic_mocha.jpg"],
+  ["ic_hazelnut","iced_coffee",300,"آيس كوفي : بندق","Iced Coffee : Hazelnut","images/ic_hazelnut.jpg"],
+  ["ic_caramel","iced_coffee",300,"آيس كوفي : كراميل","Iced Coffee : Caramel","images/ic_caramel.jpg"],
+  ["ic_classic","iced_coffee",300,"آيس كوفي : كلاسيك","Iced Coffee : Classic","images/ic_classic.jpg"],
+  ["ic_latte","iced_coffee",300,"آيس كوفي : آيس لاتيه","Iced Coffee : Iced Latte","images/ic_latte.jpg"],
+  ["ic_chocolate","iced_coffee",300,"آيس كوفي : شيكولاتة","Iced Coffee : Chocolate","images/ic_chocolate.jpg"],
+  ["ic_spanish","iced_coffee",300,"آيس كوفي : آيس سبانيش لاتيه","Iced Coffee : Iced Spanish Latte","images/ic_spanish.jpg"],
+  ["fj_pomegranate","fresh_juice",300,"عصائر فريش : رمان","Fresh Juices : Pomegranate","images/fj_pomegranate.jpg"],
+  ["fj_apple","fresh_juice",300,"عصائر فريش : تفاح","Fresh Juices : Apple","images/fj_apple.jpg"],
+  ["fj_lemon_mint","fresh_juice",300,"عصائر فريش : ليمون نعناع","Fresh Juices : Lemon Mint","images/fj_lemon_mint.jpg"],
+  ["fj_strawberry","fresh_juice",300,"عصائر فريش : فراولة","Fresh Juices : Strawberry","images/fj_strawberry.jpg"],
+  ["fj_mango","fresh_juice",300,"عصائر فريش : مانجو","Fresh Juices : Mango","images/fj_mango.jpg"],
+  ["fj_banana_milk","fresh_juice",300,"عصائر فريش : موز باللبن","Fresh Juices : Banana with Milk","images/fj_banana_milk.jpg"],
+  ["fj_watermelon","fresh_juice",300,"عصائر فريش : بطيخ","Fresh Juices : Watermelon","images/fj_watermelon.jpg"],
+  ["fj_orange","fresh_juice",300,"عصائر فريش : برتقال","Fresh Juices : Orange","images/fj_orange.jpg"],
+  ["fj_cantaloupe","fresh_juice",300,"عصائر فريش : كانتلوب","Fresh Juices : Cantaloupe","images/fj_cantaloupe.jpg"],
+  ["fp_small","fruit_platters",300,"اطباق فاكهة فريش : طبق صغير","Fruit Platters : Small Plate","images/fp_small.webp"],
+  ["fp_medium","fruit_platters",450,"اطباق فاكهة فريش : طبق وسط","Fruit Platters : Medium Plate","images/fp_medium.webp"],
+  ["fp_large","fruit_platters",600,"اطباق فاكهة فريش : طبق كبير","Fruit Platters : Large Plate","images/fp_large.webp"],
+  ["mc_blueberry","matcha",300,"الماتشا : بلوبيري","Matcha : Blueberry","images/mc_blueberry.jpg"],
+  ["mc_coconut","matcha",300,"الماتشا : جوز هند","Matcha : Coconut","images/mc_coconut.jpg"],
+  ["mc_mango","matcha",300,"الماتشا : مانجو","Matcha : Mango","images/mc_mango.jpg"],
+  ["mc_classic","matcha",300,"الماتشا : كلاسيك","Matcha : Classic","images/mc_classic.jpg"],
+  ["mc_strawberry","matcha",300,"الماتشا : فراولة","Matcha : Strawberry","images/mc_strawberry.jpg"],
+  ["mc_pistachio","matcha",300,"الماتشا : بستاشيو","Matcha : Pistachio","images/mc_pistachio.jpg"],
+  ["mc_caramel","matcha",300,"الماتشا : كراميل","Matcha : Caramel","images/mc_caramel.jpg"],
+  ["mc_vanilla","matcha",300,"الماتشا : فانيليا","Matcha : Vanilla","images/mc_vanilla.jpg"],
+  ["mc_espresso","matcha",300,"الماتشا : اسبريسو","Matcha : Espresso","images/mc_espresso.jpg"],
+  ["fr_caramel_cookies","frappe",300,"فرابيه : كراميل كوكيز","Frappe : Caramel Cookies","images/fr_caramel_cookies.jpg"],
+  ["fr_oreo","frappe",300,"فرابيه : اوريو","Frappe : Oreo","images/fr_oreo.jpg"],
+  ["fr_hazelnut","frappe",300,"فرابيه : بندق","Frappe : Hazelnut","images/fr_hazelnut.jpg"],
+  ["fr_lotus","frappe",300,"فرابيه : لوتس","Frappe : Lotus","images/fr_lotus.jpg"],
+  ["fr_classic","frappe",300,"فرابيه : كلاسيك","Frappe : Classic","images/fr_classic.jpg"],
+  ["fr_caramel","frappe",300,"فرابيه : كراميل","Frappe : Caramel","images/fr_caramel.jpg"],
+  ["fr_choc_hazelnut","frappe",300,"فرابيه : شيكولاتة بندق","Frappe : Chocolate Hazelnut","images/fr_choc_hazelnut.jpg"],
+  ["fr_chocolate","frappe",300,"فرابيه : شيكولاتة","Frappe : Chocolate","images/fr_chocolate.jpg"],
+  ["fr_pistachio","frappe",300,"فرابيه : بستاشيو","Frappe : Pistachio","images/fr_pistachio.jpg"],
+  ["it_peach","iced_tea",300,"آيس تي : خوخ","Iced Tea : Peach","images/it_peach.jpg"],
+  ["it_passion","iced_tea",300,"آيس تي : باشون فروت","Iced Tea : Passion Fruit","images/it_passion.jpg"],
+  ["it_orange","iced_tea",300,"آيس تي : برتقال","Iced Tea : Orange","images/it_orange.jpg"],
+  ["it_strawberry","iced_tea",300,"آيس تي : فراولة","Iced Tea : Strawberry","images/it_strawberry.jpg"],
+  ["it_blueberry","iced_tea",300,"آيس تي : بلوبيري","Iced Tea : Blueberry","images/it_blueberry.jpg"],
+  ["it_mango","iced_tea",300,"آيس تي : مانجو","Iced Tea : Mango","images/it_mango.jpg"],
+  ["it_classic","iced_tea",300,"آيس تي : كلاسيك","Iced Tea : Classic","images/it_classic.jpg"],
+  ["it_apple","iced_tea",300,"آيس تي : تفاح","Iced Tea : Apple","images/it_apple.jpg"],
+  ["it_lemon","iced_tea",300,"آيس تي : ليمون","Iced Tea : Lemon","images/it_lemon.jpg"],
+  ["sm_lemon_mint","smoothie",300,"سموزي : ليمون نعناع","Smoothie : Lemon Mint","images/sm_lemon_mint.jpg"],
+  ["sm_banana","smoothie",300,"سموزي : موز","Smoothie : Banana","images/sm_banana.jpg"],
+  ["sm_mango","smoothie",300,"سموزي : مانجو","Smoothie : Mango","images/sm_mango.jpg"],
+  ["sm_watermelon","smoothie",300,"سموزي : بطيخ","Smoothie : Watermelon","images/sm_watermelon.jpg"],
+  ["sm_cantaloupe","smoothie",300,"سموزي : كانتلوب","Smoothie : Cantaloupe","images/sm_cantaloupe.jpg"],
+  ["sm_passion","smoothie",300,"سموزي : باشون فروت","Smoothie : Passion Fruit","images/sm_passion.jpg"],
+  ["sm_strawberry","smoothie",300,"سموزي : فراولة","Smoothie : Strawberry","images/sm_strawberry.jpg"],
+  ["sm_blueberry","smoothie",300,"سموزي : بلوبيري","Smoothie : Blueberry","images/sm_blueberry.jpg"],
+  ["sm_peach","smoothie",300,"سموزي : خوخ","Smoothie : Peach","images/sm_peach.jpg"],
+  ["sm_pineapple","smoothie",300,"سموزي : أناناس","Smoothie : Pineapple","images/sm_pineapple.jpg"],
+  ["sm_kiwi_lemon_mint","smoothie",300,"سموزي : كيوي ليمون نعناع","Smoothie : Kiwi Lemon Mint","images/sm_kiwi_lemon_mint.jpg"],
+  ["sm_peach_orange","smoothie",300,"سموزي : خوخ برتقال","Smoothie : Peach Orange","images/sm_peach_orange.jpg"],
+  ["sm_mixberry","smoothie",300,"سموزي : ميكس بيري","Smoothie : Mixberry","images/sm_mixberry.jpg"],
+  ["sm_taste_of_love","smoothie",300,"سموزي : تيست اوف لوف","Smoothie : Taste Of Love","images/sm_taste_of_love.jpg"],
+  ["mj_classic","mojito",300,"موهيتو : كلاسيك","Mojito : Classic","images/mj_classic.jpg"],
+  ["mj_orange","mojito",300,"موهيتو : برتقال","Mojito : Orange","images/mj_orange.jpg"],
+  ["mj_mango","mojito",300,"موهيتو : مانجو","Mojito : Mango","images/mj_mango.jpg"],
+  ["mj_strawberry","mojito",300,"موهيتو : فراولة","Mojito : Strawberry","images/mj_strawberry.jpg"],
+  ["mj_peach","mojito",300,"موهيتو : خوخ","Mojito : Peach","images/mj_peach.jpg"],
+  ["mj_blueberry","mojito",300,"موهيتو : بلوبيري","Mojito : Blueberry","images/mj_blueberry.jpg"],
+  ["mj_pineapple","mojito",300,"موهيتو : أناناس","Mojito : Pineapple","images/mj_pineapple.webp"],
+  ["mj_kiwi","mojito",300,"موهيتو : كيوي","Mojito : Kiwi","images/mj_kiwi.jpg"],
+  ["mj_blue_ocean","mojito",300,"موهيتو : بلو اوشن","Mojito : Blue Ocean","images/mj_blue_ocean.jpg"],
+  ["mj_red_bull","mojito",300,"موهيتو : ريد بول","Mojito : Red Bull","images/mj_red_bull.jpg"],
+  ["mj_red_sea","mojito",300,"موهيتو : ريد سي","Mojito : Red Sea Mojito","images/mj_red_sea.jpg"],
+  ["mj_winter_light","mojito",300,"موهيتو : وينتر لايت","Mojito : Winter light Mojito","images/mj_winter_light.jpg"],
+  ["hd_turkish","hot_drinks",200,"مشروبات ساخنة : قهوة تركي","Hot Drinks : Turkish Coffee","images/hd_turkish.jpg"],
+  ["hd_french","hot_drinks",300,"مشروبات ساخنة : قهوة فرنساوي","Hot Drinks : French Coffee","images/hd_french.jpg"],
+  ["hd_spanish_latte","hot_drinks",300,"مشروبات ساخنة : سبانيش لاتيه","Hot Drinks : Spanish Latte","images/hd_spanish_latte.jpg"],
+  ["hd_pistachio_latte","hot_drinks",300,"مشروبات ساخنة : بستاشيو لاتيه","Hot Drinks : Pistachio Latte","images/hd_pistachio_latte.jpg"],
+  ["hd_double_macchiato","hot_drinks",300,"مشروبات ساخنة : دبل ميكاتو","Hot Drinks : Double Macchiato","images/hd_double_macchiato.jpg"],
+  ["hd_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه","Hot Drinks : Caffè Latte","images/hd_latte.jpg"],
+  ["hd_cappuccino","hot_drinks",300,"مشروبات ساخنة : كابتشينو","Hot Drinks : Cappuccino","images/hd_cappuccino.jpg"],
+  ["hd_american","hot_drinks",300,"مشروبات ساخنة : امريكان كوفي","Hot Drinks : American Coffee","images/hd_american.jpg"],
+  ["hd_caramel_latte","hot_drinks",300,"مشروبات ساخنة : لاتيه كراميل","Hot Drinks : Caramel Latte","images/hd_caramel_latte.jpg"],
+  ["hd_hot_matcha","hot_drinks",300,"مشروبات ساخنة : هوت ماتشا","Hot Drinks : Hot Matcha","images/hd_hot_matcha.jpg"],
+  ["hd_hot_chocolate","hot_drinks",300,"مشروبات ساخنة : شوكولاتة ساخنة","Hot Drinks : Hot Chocolate","images/hd_hot_chocolate.jpg"],
+  ["sd_nescafe_can","soft_drinks",300,"سوفت درينكس : كانز نسكافيه","Soft Drinks : Nescafe Can","images/sd_nescafe_can.jpg"],
+  ["sd_lipton_can","soft_drinks",300,"سوفت درينكس : كانز ليبتون آيس تي","Soft Drinks : Lipton Iced Tea Can","images/sd_lipton_can.jpg"],
+  ["sd_redbull_can","soft_drinks",300,"سوفت درينكس : كانز ريد بول","Soft Drinks : Red Bull Can","images/sd_redbull_can.jpg"],
+  ["sd_coke_triple","soft_drinks",300,"سوفت درينكس : كوكاكولا تريبل زيرو","Soft Drinks : Coca-Cola Triple Zero","images/sd_coke_triple.jpg"],
+  ["sd_coke_coffee","soft_drinks",300,"سوفت درينكس : كوكاكولا كوفي","Soft Drinks : Coca-Cola Coffee","images/sd_coke_coffee.jpg"],
+  ["sd_pepsi_zero","soft_drinks",300,"سوفت درينكس : بيبسي زيرو","Soft Drinks : Pepsi Zero","images/sd_pepsi_zero.jpg"],
+  ["sd_pringles","soft_drinks",300,"سوفت درينكس : برنجلز","Soft Drinks : Pringles","images/sd_pringles.jpg"],
+  ["ad_brown_sugar","asian_drinks",300,"مشروبات آسيوية : براون شوجر","Asian Drinks : Brown Sugar Milk Tea","images/ad_brown_sugar.webp"],
+  ["ad_milk_tea","asian_drinks",300,"مشروبات آسيوية : ميلك تي","Asian Drinks : Milk Tea","images/ad_milk_tea.webp"],
+  ["ad_tiger_milk_tea","asian_drinks",300,"مشروبات آسيوية : تايجر ميلك تي","Asian Drinks : Tiger Milk Tea","images/ad_tiger_milk_tea.webp"],
+  ["ad_taro_milk_tea","asian_drinks",300,"مشروبات آسيوية : تارو ميلك تي","Asian Drinks : Taro Milk Tea","images/ad_taro_milk_tea.webp"],
+  ["en_mix_mango","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس مانجو","Energy & Refreshment : Energy Mix Mango","images/en_mix_mango.jpg"],
+  ["en_mix_hazelnut","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس بندق","Energy & Refreshment : Energy Mix Hazelnut","images/en_mix_hazelnut.webp"],
+  ["en_mix_classic","energy_refresh",300,"الطاقة والانتعاش : انرجي ميكس كلاسيك","Energy & Refreshment : Energy Mix Classic","images/en_mix_classic.webp"]
+].map(([id, categoryId, priceEGP, ar, en, image]) => ({
+  id, categoryId, priceEGP, image,
+  defaultImage: "images/fallback.svg",
+  names: { ar, en, de: en, fr: en, ru: en }
+}));
+
+const FX = { USD: 50, EUR: 54 };
+let lang = "ar";
+let curr = "EGP";
+let activeCat = "all";
+let cart = [];
+let db = null;
+
+try {
+  if (window.firebase && typeof firebase.initializeApp === "function") {
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FRESHLY_FIREBASE_CONFIG);
+    db = firebase.database(app);
+  }
+} catch (err) {
+  console.warn("Firebase init fallback:", err);
+}
+
+function moneyText(priceEGP) {
+  const n = Number(priceEGP || 0);
+  if (curr === "USD") return "$" + (n / FX.USD).toFixed(2);
+  if (curr === "EUR") return "€" + (n / FX.EUR).toFixed(2);
+  return Math.round(n).toLocaleString("ar-EG") + " ج.م";
+}
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+  renderAll();
+}
+
+function setCurr(c) {
+  curr = c;
+  document.querySelectorAll("#currBar .pill").forEach(b => b.classList.toggle("active", b.dataset.curr === c));
+  renderAll();
+}
+
+function selectCat(catId) {
+  activeCat = catId;
+  renderMenu();
+}
+
+function renderCategories() {
+  const allLabel = lang === "ar" ? "الكل" : "All";
+  const html = [`<button class="${activeCat === "all" ? "active" : ""}" onclick="selectCat('all')">${allLabel}</button>`]
+    .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">${c.names[lang] || c.names.ar}</button>`));
+  document.getElementById("categoryFilters").innerHTML = html.join("");
+}
+
+function renderMenu() {
+  renderCategories();
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const filtered = ITEMS.filter(item => {
+    const catMatch = activeCat === "all" || item.categoryId === activeCat;
+    const textMatch = !q || (item.names.ar + " " + item.names.en + " " + item.id).toLowerCase().includes(q);
+    return catMatch && textMatch;
+  });
+  const addLabel = lang === "ar" ? "+ أضف للطلب" : "+ Add";
+  document.getElementById("menuGrid").innerHTML = filtered.map(item => {
+    const title = item.names[lang] || item.names.ar;
+    return `
+      <div class="card">
+        <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
+        <div class="card-body">
+          <div class="card-title">${title}</div>
+          <div class="card-price">${moneyText(item.priceEGP)}</div>
+          <button class="btn" style="width:100%;" onclick="addItem('${item.id}')">${addLabel}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function addItem(itemId) {
+  const item = ITEMS.find(i => i.id === itemId);
+  if (!item) return;
+  const found = cart.find(x => x.id === item.id);
+  if (found) {
+    found.qty += 1;
+  } else {
+    cart.push({
+      id: item.id,
+      itemId: item.id,
+      name: item.names[lang] || item.names.ar,
+      qty: 1,
+      currency: "EGP",
+      unitPrice: item.priceEGP,
+      priceEGP: item.priceEGP
+    });
+  }
+  renderCartBar();
+}
+
+function changeQty(idx, delta) {
+  if (!cart[idx]) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCartBar();
+  renderCartModal();
+}
+
+function clearPublicCart() {
+  cart = [];
+  renderCartBar();
+  renderCartModal();
+}
+
+function calcTotalEGP() {
+  return cart.reduce((s, x) => s + Number(x.priceEGP || 0) * Number(x.qty || 1), 0);
+}
+
+function renderCartBar() {
+  const count = cart.reduce((s, x) => s + Number(x.qty || 1), 0);
+  document.getElementById("cartCountLabel").textContent = (lang === "ar" ? "السلة: " : "Cart: ") + count;
+  document.getElementById("cartTotalLabel").textContent = (lang === "ar" ? "الإجمالي: " : "Total: ") + moneyText(calcTotalEGP());
+}
+
+function openCartModal() {
+  document.getElementById("orderSubmitStatus").textContent = "";
+  renderCartModal();
+  document.getElementById("cartModal").classList.add("open");
+}
+
+function closeCartModal() {
+  document.getElementById("cartModal").classList.remove("open");
+}
+
+function renderCartModal() {
+  const box = document.getElementById("cartLinesBox");
+  if (!cart.length) {
+    box.innerHTML = `<div style="color:#64748b;font-size:12px;">${lang === "ar" ? "السلة فارغة حالياً." : "Your cart is empty."}</div>`;
+    document.getElementById("cartModalTotal").textContent = "";
+    return;
+  }
+  box.innerHTML = cart.map((line, idx) => `
+    <div class="list-item">
+      <div><b>${line.name}</b><div style="font-size:12px;">${moneyText(line.priceEGP * line.qty)}</div></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="btn ghost" onclick="changeQty(${idx}, -1)">-</button>
+        <b>${line.qty}</b>
+        <button class="btn ghost" onclick="changeQty(${idx}, 1)">+</button>
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("cartModalTotal").textContent = (lang === "ar" ? "الإجمالي: " : "Total: ") + moneyText(calcTotalEGP());
+}
+
+function watchOrderTracking(orderId) {
+  if (!db || !orderId) return;
+  const sec = document.getElementById("orderTrackingSection");
+  const box = document.getElementById("orderTrackingBox");
+  sec.style.display = "block";
+  box.innerHTML = `<div class="list-item"><b>${orderId}</b> — حالة الطلب: <b>قيد المراجعة / معلق</b></div>`;
+  db.ref("orderTracking/" + orderId).on("value", snap => {
+    const val = snap.val();
+    if (!val) return;
+    const st = val.status === "delivered" ? "تم التقديم / مكتمل ✔" : (val.status === "cancelled" ? "ملغي" : "قيد التحضير / معلق");
+    box.innerHTML = `<div class="list-item"><b>${orderId}</b> — حالة الطلب: <b>${st}</b></div>`;
+  });
+}
+
+async function sendPublicOrder() {
+  const statusEl = document.getElementById("orderSubmitStatus");
+  const btn = document.getElementById("sendOrderBtn");
+  if (!cart.length) {
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "اختر صنفاً واحداً على الأقل قبل الإرسال.";
+    return;
+  }
+  const customer = (document.getElementById("customerRoomInput").value || "").trim();
+  if (!customer) {
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "من فضلك اكتب رقم الغرفة أو الطاولة أو الاسم.";
+    return;
+  }
+  if (!db) {
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "تعذر الاتصال بقاعدة البيانات حالياً.";
+    return;
+  }
+
+  const now = new Date();
+  const orderId = "WEB-" + now.getTime().toString().slice(-7);
+  const totalEGP = calcTotalEGP();
+  const payload = {
+    id: orderId,
+    source: "freshly-public-menu",
+    status: "pending",
+    customer,
+    customerName: customer,
+    customerPhone: (document.getElementById("customerPhoneInput").value || "").trim(),
+    note: (document.getElementById("customerNoteInput").value || "").trim(),
+    createdAt: now.toISOString(),
+    date: now.toISOString().slice(0, 10),
+    time: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+    totalEGP,
+    total: totalEGP,
+    cart: cart.map(x => ({ ...x }))
+  };
+
+  btn.disabled = true;
+  statusEl.style.color = "#063d70";
+  statusEl.textContent = "جارٍ إرسال الطلب...";
+
+  try {
+    await db.ref("pendingOrders/" + orderId).set(payload);
+    try {
+      await db.ref("orderTracking/" + orderId).set({
+        id: orderId,
+        source: "freshly-public-menu",
+        status: "pending",
+        createdAt: payload.createdAt
+      });
+    } catch (_) {}
+
+    cart = [];
+    renderCartBar();
+    renderCartModal();
+    document.getElementById("customerNoteInput").value = "";
+    statusEl.style.color = "#15803d";
+    statusEl.textContent = "تم إرسال طلبك بنجاح! رقم الطلب: " + orderId;
+    watchOrderTracking(orderId);
+  } catch (err) {
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "حدث خطأ أثناء إرسال الطلب: " + (err && err.message ? err.message : "تحقق من اتصال الإنترنت وقواعد قاعدة البيانات");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderAll() {
+  renderMenu();
+  renderCartBar();
+}
+
+renderAll();
+</script>
+</body>
+</html>
