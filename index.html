@@ -209,7 +209,7 @@
   </section>
 
   <section class="panel" id="orderTrackingSection" style="display:none;">
-    <h3 style="margin:0 0 8px;">📡 متابعة حالة طلبك</h3>
+    <h3 id="trackingTitle" style="margin:0 0 8px;">📡 متابعة حالة طلبك</h3>
     <div id="orderTrackingBox"></div>
   </section>
 </main>
@@ -219,27 +219,27 @@
     <div id="cartCountLabel" style="font-weight:900;font-size:13px;">السلة: 0 صنف</div>
     <div id="cartTotalLabel" style="font-size:12px;color:#ffe79e;">الإجمالي: 0 ج.م</div>
   </div>
-  <button class="btn" style="background:linear-gradient(145deg,#ffe8a8,#f3b83e);color:#063d70;" onclick="openCartModal()">عرض السلة وإرسال الطلب</button>
+  <button class="btn" id="openCartBtn" style="background:linear-gradient(145deg,#ffe8a8,#f3b83e);color:#063d70;" onclick="openCartModal()">عرض السلة وإرسال الطلب</button>
 </div>
 
 <div class="modal-bg" id="cartModal">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong>سلة الطلب</strong>
+      <strong id="cartModalTitle">سلة الطلب</strong>
       <button class="btn ghost" onclick="closeCartModal()">✕</button>
     </div>
     <div id="cartLinesBox"></div>
     <div id="cartModalTotal" style="font-weight:900;font-size:15px;margin:10px 0;"></div>
 
-    <label style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة أو الاسم *</label>
+    <label id="roomLabel" style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة أو الاسم *</label>
     <input id="customerRoomInput" placeholder="مثال: غرفة 105 أو طاولة 3">
 
-    <label style="font-size:12px;font-weight:800;">ملاحظات الطلب (سكر / ثلج / حجم)</label>
+    <label id="noteLabel" style="font-size:12px;font-weight:800;">ملاحظات الطلب (سكر / ثلج / حجم)</label>
     <input id="customerNoteInput" placeholder="مثال: سكر خفيف، ثلج وسط">
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
       <button class="btn ok" id="sendOrderBtn" style="flex:1;" onclick="sendPublicOrder()">إرسال الطلب الآن</button>
-      <button class="btn ghost" onclick="clearPublicCart()">تفريغ السلة</button>
+      <button class="btn ghost" id="clearCartBtn" onclick="clearPublicCart()">تفريغ السلة</button>
     </div>
     <div id="orderSubmitStatus" class="status-msg"></div>
   </div>
@@ -391,12 +391,176 @@ const ITEMS = [
   names: { ar, en, de: en, fr: en, ru: en }
 }));
 
+const I18N = {
+  ar: {
+    all: "الكل",
+    searchPh: "ابحث عن مشروب أو طبق فاكهة...",
+    addBtn: "+ أضف للطلب",
+    cartPrefix: "السلة: ",
+    itemUnit: "صنف",
+    totalPrefix: "الإجمالي: ",
+    openCart: "عرض السلة وإرسال الطلب",
+    cartTitle: "سلة الطلب",
+    emptyCart: "السلة فارغة حالياً.",
+    roomLabel: "رقم الغرفة / الطاولة أو الاسم *",
+    roomPh: "مثال: غرفة 105 أو طاولة 3",
+    noteLabel: "ملاحظات الطلب (سكر / ثلج / حجم)",
+    notePh: "مثال: سكر خفيف، ثلج وسط",
+    sendBtn: "إرسال الطلب الآن",
+    clearBtn: "تفريغ السلة",
+    trackingTitle: "📡 متابعة حالة طلبك",
+    statusLabel: "حالة الطلب: ",
+    stPending: "قيد التحضير / معلق",
+    stDelivered: "تم التقديم / مكتمل ✔",
+    stCancelled: "ملغي",
+    errNoItem: "اختر صنفاً واحداً على الأقل قبل الإرسال.",
+    errNoCustomer: "من فضلك اكتب رقم الغرفة أو الطاولة أو الاسم.",
+    errNoDb: "تعذر الاتصال بقاعدة البيانات حالياً.",
+    sending: "جارٍ إرسال الطلب...",
+    sentOk: "تم إرسال طلبك بنجاح! رقم الطلب: ",
+    sendErr: "حدث خطأ أثناء إرسال الطلب: ",
+    sendErrFallback: "تحقق من اتصال الإنترنت وقواعد قاعدة البيانات",
+    egpSuffix: " ج.م"
+  },
+  en: {
+    all: "All",
+    searchPh: "Search for a drink or fruit platter...",
+    addBtn: "+ Add to Order",
+    cartPrefix: "Cart: ",
+    itemUnit: "items",
+    totalPrefix: "Total: ",
+    openCart: "View Cart & Place Order",
+    cartTitle: "Your Order Cart",
+    emptyCart: "Your cart is currently empty.",
+    roomLabel: "Room / Table Number or Name *",
+    roomPh: "e.g. Room 105 or Table 3",
+    noteLabel: "Order Notes (Sugar / Ice / Size)",
+    notePh: "e.g. Light sugar, medium ice",
+    sendBtn: "Send Order Now",
+    clearBtn: "Clear Cart",
+    trackingTitle: "📡 Order Status Tracking",
+    statusLabel: "Order Status: ",
+    stPending: "Preparing / Pending",
+    stDelivered: "Delivered / Completed ✔",
+    stCancelled: "Cancelled",
+    errNoItem: "Please select at least one item before sending.",
+    errNoCustomer: "Please enter a room number, table number, or name.",
+    errNoDb: "Unable to connect to the database right now.",
+    sending: "Sending your order...",
+    sentOk: "Your order has been sent! Order ID: ",
+    sendErr: "Error sending order: ",
+    sendErrFallback: "Check your internet connection and database rules",
+    egpSuffix: " EGP"
+  },
+  de: {
+    all: "Alle",
+    searchPh: "Nach Getränk oder Obstteller suchen...",
+    addBtn: "+ Zur Bestellung",
+    cartPrefix: "Warenkorb: ",
+    itemUnit: "Artikel",
+    totalPrefix: "Gesamt: ",
+    openCart: "Warenkorb & Bestellen",
+    cartTitle: "Bestellübersicht",
+    emptyCart: "Ihr Warenkorb ist derzeit leer.",
+    roomLabel: "Zimmer- / Tischnummer oder Name *",
+    roomPh: "z. B. Zimmer 105 oder Tisch 3",
+    noteLabel: "Hinweise (Zucker / Eis / Größe)",
+    notePh: "z. B. wenig Zucker, mittel Eis",
+    sendBtn: "Bestellung absenden",
+    clearBtn: "Leeren",
+    trackingTitle: "📡 Bestellstatus verfolgen",
+    statusLabel: "Bestellstatus: ",
+    stPending: "In Zubereitung / Ausstehend",
+    stDelivered: "Serviert / Abgeschlossen ✔",
+    stCancelled: "Storniert",
+    errNoItem: "Bitte wählen Sie mindestens einen Artikel aus.",
+    errNoCustomer: "Bitte Zimmernummer, Tischnummer oder Namen eingeben.",
+    errNoDb: "Verbindung zur Datenbank derzeit nicht möglich.",
+    sending: "Bestellung wird gesendet...",
+    sentOk: "Bestellung erfolgreich gesendet! Bestell-Nr.: ",
+    sendErr: "Fehler beim Senden der Bestellung: ",
+    sendErrFallback: "Internetverbindung und Datenbankregeln prüfen",
+    egpSuffix: " EGP"
+  },
+  fr: {
+    all: "Tout",
+    searchPh: "Rechercher une boisson ou un plateau de fruits...",
+    addBtn: "+ Ajouter",
+    cartPrefix: "Panier : ",
+    itemUnit: "articles",
+    totalPrefix: "Total : ",
+    openCart: "Voir le panier et commander",
+    cartTitle: "Votre panier",
+    emptyCart: "Votre panier est vide pour le moment.",
+    roomLabel: "Numéro de chambre / table ou nom *",
+    roomPh: "ex. Chambre 105 ou Table 3",
+    noteLabel: "Notes (Sucre / Glace / Taille)",
+    notePh: "ex. Peu de sucre, glace moyenne",
+    sendBtn: "Envoyer la commande",
+    clearBtn: "Vider",
+    trackingTitle: "📡 Suivi de votre commande",
+    statusLabel: "Statut de la commande : ",
+    stPending: "En préparation / En attente",
+    stDelivered: "Servi / Terminé ✔",
+    stCancelled: "Annulé",
+    errNoItem: "Veuillez sélectionner au moins un article avant l'envoi.",
+    errNoCustomer: "Veuillez indiquer un numéro de chambre, de table ou un nom.",
+    errNoDb: "Connexion à la base de données impossible pour le moment.",
+    sending: "Envoi de la commande...",
+    sentOk: "Commande envoyée avec succès ! N° : ",
+    sendErr: "Erreur lors de l'envoi : ",
+    sendErrFallback: "Vérifiez la connexion internet et les règles de la base",
+    egpSuffix: " EGP"
+  },
+  ru: {
+    all: "Все",
+    searchPh: "Поиск напитка или фруктовой тарелки...",
+    addBtn: "+ В заказ",
+    cartPrefix: "Корзина: ",
+    itemUnit: "шт.",
+    totalPrefix: "Итого: ",
+    openCart: "Корзина и оформление",
+    cartTitle: "Ваш заказ",
+    emptyCart: "Ваша корзина пока пуста.",
+    roomLabel: "Номер комнаты / стола или имя *",
+    roomPh: "напр. Комната 105 или Стол 3",
+    noteLabel: "Примечания (Сахар / Лёд / Размер)",
+    notePh: "напр. меньше сахара, средний лёд",
+    sendBtn: "Отправить заказ",
+    clearBtn: "Очистить",
+    trackingTitle: "📡 Отслеживание заказа",
+    statusLabel: "Статус заказа: ",
+    stPending: "Готовится / В ожидании",
+    stDelivered: "Доставлено / Готово ✔",
+    stCancelled: "Отменён",
+    errNoItem: "Выберите хотя бы один товар перед отправкой.",
+    errNoCustomer: "Введите номер комнаты, стола или имя.",
+    errNoDb: "Не удалось подключиться к базе данных.",
+    sending: "Отправка заказа...",
+    sentOk: "Заказ успешно отправлен! Номер заказа: ",
+    sendErr: "Ошибка при отправке заказа: ",
+    sendErrFallback: "Проверьте интернет и правила базы данных",
+    egpSuffix: " EGP"
+  }
+};
+
+function t(key) {
+  return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+}
+
+function getItemName(item) {
+  if (!item) return "";
+  if (lang === "ar") return item.names.ar;
+  return item.names[lang] || item.names.en || item.names.ar;
+}
+
 const FX = { USD: 50, EUR: 54 };
 let lang = "ar";
 let curr = "EGP";
 let activeCat = "all";
 let cart = [];
 let db = null;
+let lastTrackedOrderId = null;
 
 try {
   if (window.firebase && typeof firebase.initializeApp === "function") {
@@ -411,7 +575,20 @@ function moneyText(priceEGP) {
   const n = Number(priceEGP || 0);
   if (curr === "USD") return "$" + (n / FX.USD).toFixed(2);
   if (curr === "EUR") return "€" + (n / FX.EUR).toFixed(2);
-  return Math.round(n).toLocaleString("ar-EG") + " ج.م";
+  return Math.round(n).toLocaleString(lang === "ar" ? "ar-EG" : "en-US") + t("egpSuffix");
+}
+
+function applyStaticTranslations() {
+  document.getElementById("searchInput").placeholder = t("searchPh");
+  document.getElementById("openCartBtn").textContent = t("openCart");
+  document.getElementById("cartModalTitle").textContent = t("cartTitle");
+  document.getElementById("roomLabel").textContent = t("roomLabel");
+  document.getElementById("customerRoomInput").placeholder = t("roomPh");
+  document.getElementById("noteLabel").textContent = t("noteLabel");
+  document.getElementById("customerNoteInput").placeholder = t("notePh");
+  document.getElementById("sendOrderBtn").textContent = t("sendBtn");
+  document.getElementById("clearCartBtn").textContent = t("clearBtn");
+  document.getElementById("trackingTitle").textContent = t("trackingTitle");
 }
 
 function setLang(l) {
@@ -419,7 +596,12 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("#langBar .pill").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+  cart.forEach(line => {
+    const srcItem = ITEMS.find(it => it.id === line.id);
+    if (srcItem) line.name = getItemName(srcItem);
+  });
   renderAll();
+  if (lastTrackedOrderId) watchOrderTracking(lastTrackedOrderId);
 }
 
 function setCurr(c) {
@@ -434,9 +616,8 @@ function selectCat(catId) {
 }
 
 function renderCategories() {
-  const allLabel = lang === "ar" ? "الكل" : "All";
-  const html = [`<button class="${activeCat === "all" ? "active" : ""}" onclick="selectCat('all')">${allLabel}</button>`]
-    .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">${c.names[lang] || c.names.ar}</button>`));
+  const html = [`<button class="${activeCat === "all" ? "active" : ""}" onclick="selectCat('all')">${t("all")}</button>`]
+    .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">${c.names[lang] || c.names.en || c.names.ar}</button>`));
   document.getElementById("categoryFilters").innerHTML = html.join("");
 }
 
@@ -448,9 +629,9 @@ function renderMenu() {
     const textMatch = !q || (item.names.ar + " " + item.names.en + " " + item.id).toLowerCase().includes(q);
     return catMatch && textMatch;
   });
-  const addLabel = lang === "ar" ? "+ أضف للطلب" : "+ Add";
+  const addLabel = t("addBtn");
   document.getElementById("menuGrid").innerHTML = filtered.map(item => {
-    const title = item.names[lang] || item.names.ar;
+    const title = getItemName(item);
     return `
       <div class="card">
         <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
@@ -470,11 +651,12 @@ function addItem(itemId) {
   const found = cart.find(x => x.id === item.id);
   if (found) {
     found.qty += 1;
+    found.name = getItemName(item);
   } else {
     cart.push({
       id: item.id,
       itemId: item.id,
-      name: item.names[lang] || item.names.ar,
+      name: getItemName(item),
       qty: 1,
       currency: "EGP",
       unitPrice: item.priceEGP,
@@ -504,8 +686,8 @@ function calcTotalEGP() {
 
 function renderCartBar() {
   const count = cart.reduce((s, x) => s + Number(x.qty || 1), 0);
-  document.getElementById("cartCountLabel").textContent = (lang === "ar" ? "السلة: " : "Cart: ") + count;
-  document.getElementById("cartTotalLabel").textContent = (lang === "ar" ? "الإجمالي: " : "Total: ") + moneyText(calcTotalEGP());
+  document.getElementById("cartCountLabel").textContent = `${t("cartPrefix")}${count} ${t("itemUnit")}`;
+  document.getElementById("cartTotalLabel").textContent = t("totalPrefix") + moneyText(calcTotalEGP());
 }
 
 function openCartModal() {
@@ -521,34 +703,44 @@ function closeCartModal() {
 function renderCartModal() {
   const box = document.getElementById("cartLinesBox");
   if (!cart.length) {
-    box.innerHTML = `<div style="color:#64748b;font-size:12px;">${lang === "ar" ? "السلة فارغة حالياً." : "Your cart is empty."}</div>`;
+    box.innerHTML = `<div style="color:#64748b;font-size:12px;">${t("emptyCart")}</div>`;
     document.getElementById("cartModalTotal").textContent = "";
     return;
   }
-  box.innerHTML = cart.map((line, idx) => `
-    <div class="list-item">
-      <div><b>${line.name}</b><div style="font-size:12px;">${moneyText(line.priceEGP * line.qty)}</div></div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button class="btn ghost" onclick="changeQty(${idx}, -1)">-</button>
-        <b>${line.qty}</b>
-        <button class="btn ghost" onclick="changeQty(${idx}, 1)">+</button>
+  box.innerHTML = cart.map((line, idx) => {
+    const srcItem = ITEMS.find(it => it.id === line.id);
+    const displayName = srcItem ? getItemName(srcItem) : line.name;
+    return `
+      <div class="list-item">
+        <div><b>${displayName}</b><div style="font-size:12px;">${moneyText(line.priceEGP * line.qty)}</div></div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="btn ghost" onclick="changeQty(${idx}, -1)">-</button>
+          <b>${line.qty}</b>
+          <button class="btn ghost" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
       </div>
-    </div>
-  `).join("");
-  document.getElementById("cartModalTotal").textContent = (lang === "ar" ? "الإجمالي: " : "Total: ") + moneyText(calcTotalEGP());
+    `;
+  }).join("");
+  document.getElementById("cartModalTotal").textContent = t("totalPrefix") + moneyText(calcTotalEGP());
 }
 
+let activeTrackingRef = null;
 function watchOrderTracking(orderId) {
   if (!db || !orderId) return;
+  lastTrackedOrderId = orderId;
   const sec = document.getElementById("orderTrackingSection");
   const box = document.getElementById("orderTrackingBox");
   sec.style.display = "block";
-  box.innerHTML = `<div class="list-item"><b>${orderId}</b> — حالة الطلب: <b>قيد المراجعة / معلق</b></div>`;
-  db.ref("orderTracking/" + orderId).on("value", snap => {
+  box.innerHTML = `<div class="list-item"><b>${orderId}</b> — ${t("statusLabel")}<b>${t("stPending")}</b></div>`;
+  if (activeTrackingRef) {
+    activeTrackingRef.off();
+  }
+  activeTrackingRef = db.ref("orderTracking/" + orderId);
+  activeTrackingRef.on("value", snap => {
     const val = snap.val();
     if (!val) return;
-    const st = val.status === "delivered" ? "تم التقديم / مكتمل ✔" : (val.status === "cancelled" ? "ملغي" : "قيد التحضير / معلق");
-    box.innerHTML = `<div class="list-item"><b>${orderId}</b> — حالة الطلب: <b>${st}</b></div>`;
+    const st = val.status === "delivered" ? t("stDelivered") : (val.status === "cancelled" ? t("stCancelled") : t("stPending"));
+    box.innerHTML = `<div class="list-item"><b>${orderId}</b> — ${t("statusLabel")}<b>${st}</b></div>`;
   });
 }
 
@@ -557,18 +749,18 @@ async function sendPublicOrder() {
   const btn = document.getElementById("sendOrderBtn");
   if (!cart.length) {
     statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "اختر صنفاً واحداً على الأقل قبل الإرسال.";
+    statusEl.textContent = t("errNoItem");
     return;
   }
   const customer = (document.getElementById("customerRoomInput").value || "").trim();
   if (!customer) {
     statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "من فضلك اكتب رقم الغرفة أو الطاولة أو الاسم.";
+    statusEl.textContent = t("errNoCustomer");
     return;
   }
   if (!db) {
     statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "تعذر الاتصال بقاعدة البيانات حالياً.";
+    statusEl.textContent = t("errNoDb");
     return;
   }
 
@@ -592,7 +784,7 @@ async function sendPublicOrder() {
 
   btn.disabled = true;
   statusEl.style.color = "#063d70";
-  statusEl.textContent = "جارٍ إرسال الطلب...";
+  statusEl.textContent = t("sending");
 
   try {
     await db.ref("pendingOrders/" + orderId).set(payload);
@@ -610,19 +802,23 @@ async function sendPublicOrder() {
     renderCartModal();
     document.getElementById("customerNoteInput").value = "";
     statusEl.style.color = "#15803d";
-    statusEl.textContent = "تم إرسال طلبك بنجاح! رقم الطلب: " + orderId;
+    statusEl.textContent = t("sentOk") + orderId;
     watchOrderTracking(orderId);
   } catch (err) {
     statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "حدث خطأ أثناء إرسال الطلب: " + (err && err.message ? err.message : "تحقق من اتصال الإنترنت وقواعد قاعدة البيانات");
+    statusEl.textContent = t("sendErr") + (err && err.message ? err.message : t("sendErrFallback"));
   } finally {
     btn.disabled = false;
   }
 }
 
 function renderAll() {
+  applyStaticTranslations();
   renderMenu();
   renderCartBar();
+  if (document.getElementById("cartModal").classList.contains("open")) {
+    renderCartModal();
+  }
 }
 
 renderAll();
