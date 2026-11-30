@@ -1,19 +1,21 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#087bbd">
+  <meta name="theme-color" content="#05527e">
   <title>FRESHLY · PREMIER BEVERIDGE CO — Menu</title>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <style>
     :root {
-      --blue: #087bbd;
-      --deep: #063d70;
-      --ink: #07345b;
-      --panel: rgba(255,255,255,0.93);
-      --gold: #f4c35b;
+      --blue: #066da6;
+      --deep: #043254;
+      --ink: #053559;
+      --panel: rgba(244, 252, 255, 0.90);
+      --gold-light: #fff0b8;
+      --gold: #eab138;
+      --gold-dark: #b67b14;
       --ok: #15803d;
       --warn: #b45309;
       --bad: #b91c1c;
@@ -21,125 +23,295 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Arial, Tahoma, sans-serif;
+      font-family: "Segoe UI", Arial, Tahoma, sans-serif;
       color: var(--ink);
-      background: linear-gradient(180deg, #67d0f4 0%, #e7f8ff 48%, #087dbb 100%) fixed;
-      padding-bottom: 92px;
+      background: linear-gradient(180deg, #54c7f2 0%, #c9efff 45%, #0774ad 100%) fixed;
+      padding-bottom: 96px;
     }
     body:before {
       content: "";
       position: fixed;
       inset: 0;
       z-index: -1;
-      background: linear-gradient(180deg, rgba(0,82,140,.16), rgba(0,112,174,.28)),
+      background: linear-gradient(180deg, rgba(2, 74, 122, 0.22), rgba(3, 108, 165, 0.36)),
                   url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center/cover no-repeat;
-      opacity: .32;
+      opacity: 0.38;
     }
-    .wrap { max-width: 1120px; margin: auto; padding: 12px; }
+    .wrap { max-width: 1120px; margin: auto; padding: 10px 12px; }
+
+    /* Hero / Yacht Header */
     .head {
-      background: linear-gradient(110deg, rgba(3,65,113,.84), rgba(0,142,190,.52)),
-                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 42%/cover no-repeat;
-      border: 2px solid #fff;
+      position: relative;
+      background: linear-gradient(180deg, rgba(6, 98, 156, 0.48) 0%, rgba(4, 62, 105, 0.62) 100%),
+                  url('https://swayluxx.com/cdn/shop/files/IMG_8323.jpg?v=1753212936') center 38%/cover no-repeat;
+      border: 2px solid rgba(255, 255, 255, 0.9);
       border-radius: 22px;
-      padding: 16px 12px;
+      padding: 14px 12px 18px;
       color: #fff;
       text-align: center;
-      box-shadow: 0 10px 24px rgba(3,70,106,.32);
+      box-shadow: 0 12px 26px rgba(2, 52, 88, 0.35);
+      overflow: hidden;
+    }
+    .top-bars-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 14px;
+    }
+    .brand-cup-icon {
+      width: 34px;
+      height: 34px;
+      margin-bottom: -4px;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
     }
     .brand-main {
-      font-size: clamp(28px, 6.5vw, 46px);
+      font-size: clamp(32px, 7.5vw, 52px);
       font-weight: 900;
       letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 3px 0 #064f86, 0 6px 14px rgba(0,25,52,.45);
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fff3bd 0%, #f5c653 52%, #be8016 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(4, 43, 74, 0.9)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
     }
-    .brand-sub { font-weight: 800; font-size: 13px; color: #ffe79e; margin-top: 3px; }
-    .brand-tag { font-style: italic; font-size: 13px; color: #eefaff; margin-top: 2px; }
+    .brand-sub {
+      font-weight: 900;
+      font-size: clamp(11px, 2.8vw, 14px);
+      letter-spacing: 1.5px;
+      color: #ffe89e;
+      text-shadow: 0 2px 5px rgba(0, 24, 48, 0.85);
+      margin-top: 2px;
+    }
+    .hero-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
     .top-meta {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
     }
     .pill {
-      border: 1px solid rgba(255,255,255,.75);
-      background: rgba(255,255,255,.92);
-      color: var(--deep);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(180deg, rgba(11, 118, 173, 0.88), rgba(4, 62, 103, 0.92));
+      color: #ffffff;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 25, 48, 0.3);
+      transition: transform 0.12s ease;
     }
+    .pill:active { transform: scale(0.96); }
     .pill.active {
-      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
+      background: linear-gradient(180deg, #fff0b3 0%, #f1be42 60%, #c88b19 100%);
       color: var(--deep);
+      border-color: #fff6cf;
     }
+    .tagline-ribbon {
+      background: linear-gradient(135deg, #fff0b3, #ebb338 65%, #c58817);
+      color: var(--deep);
+      font-weight: 900;
+      font-style: italic;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #fff7d6;
+      box-shadow: 0 4px 10px rgba(0, 24, 48, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Main Glass Panel */
     .panel {
       background: var(--panel);
-      border: 2px solid #fff;
-      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 22px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(6,79,120,.16);
+      box-shadow: 0 10px 24px rgba(4, 65, 105, 0.2);
     }
-    .filters { margin: 8px 0 12px; }
-    .category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .category-card { border:1.5px solid #b9e8f7; border-radius:17px; overflow:hidden; background:linear-gradient(155deg,#fff,#e8f9ff); color:var(--deep); box-shadow:0 5px 14px rgba(6,79,120,.12); cursor:pointer; text-align:center; padding:0 0 10px; }
-    .category-card img { width:100%; aspect-ratio:1.65; object-fit:cover; background:linear-gradient(145deg,#d9f5ff,#fff); display:block; }
-    .category-card strong { display:block; padding:9px 6px 2px; font-size:13px; }
-    .category-card small { color:#3783a5; font-weight:700; font-size:11px; }
-    .category-back { margin:0 0 10px; display:inline-flex; align-items:center; gap:6px; }
-    .offers-wrap { margin:8px 0 16px; }
-    .offers-title { color:#07517f; font-size:17px; font-weight:900; margin:0 0 9px; display:flex; align-items:center; gap:7px; }
-    .offers-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .offer-card { border:1.5px solid #f2c65e; box-shadow:0 5px 14px rgba(6,79,120,.13); }
-    .offer-ribbon { display:inline-block; background:linear-gradient(145deg,#ffe8a8,#f3b83e); color:#063d70; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:900; margin-bottom:5px; }
-    .category-empty { padding:12px; color:#376b87; font-weight:700; text-align:center; }
+
+    /* Section Title Banner ("Our Menu" / "Today's Offers") */
+    .section-banner-wrap {
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+    .section-banner {
+      display: inline-block;
+      background: linear-gradient(180deg, #0b80be 0%, #05517e 65%, #033759 100%);
+      color: #fff8dc;
+      border: 2px solid #f4c656;
+      border-radius: 16px;
+      padding: 7px 26px;
+      box-shadow: 0 6px 14px rgba(3, 56, 92, 0.28);
+    }
+    .section-banner h2 {
+      margin: 0;
+      font-size: clamp(18px, 4.2vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+    .section-banner small {
+      display: block;
+      font-size: 11px;
+      color: #d9f3ff;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* Categories Grid */
+    .filters { margin: 8px 0 14px; }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 640px) {
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+    .category-card {
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0976b3 0%, #044873 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(4, 62, 102, 0.22);
+      cursor: pointer;
+      text-align: center;
+      padding: 0;
+      transition: transform 0.14s ease;
+    }
+    .category-card:hover { transform: translateY(-2px); }
+    .category-card img {
+      width: 100%;
+      aspect-ratio: 1.45;
+      object-fit: cover;
+      background: linear-gradient(145deg, #d9f5ff, #fff);
+      display: block;
+    }
+    .category-card-footer {
+      padding: 7px 6px 8px;
+      background: linear-gradient(180deg, #086ca4 0%, #033f66 100%);
+    }
+    .category-card strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .category-card small {
+      color: #ffe494;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .category-back { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Offers & Product Cards */
+    .offers-wrap { margin: 12px 0 14px; }
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
       gap: 10px;
     }
     @media (max-width: 520px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .offers-grid, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
     .card {
-      background: #fff;
+      position: relative;
+      background: #ffffff;
       border-radius: 16px;
       overflow: hidden;
-      border: 1.5px solid #d6f1ff;
+      border: 2px solid #bfe8fb;
+      box-shadow: 0 5px 12px rgba(5, 68, 109, 0.12);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
+    .offer-card {
+      border-color: #efc04e;
+      box-shadow: 0 6px 14px rgba(182, 123, 20, 0.2);
+    }
+    .offer-badge {
+      position: absolute;
+      top: 8px;
+      inset-inline-start: 8px;
+      z-index: 2;
+      background: linear-gradient(145deg, #e11d48, #be123c);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
     .card img {
       width: 100%;
-      aspect-ratio: 1.1;
+      aspect-ratio: 1.12;
       object-fit: contain;
-      background: linear-gradient(145deg, #eafaff, #c9edff);
+      background: linear-gradient(145deg, #eefaff, #cceeff);
       padding: 6px;
     }
-    .card-body { padding: 9px; }
-    .card-title { font-weight: 800; font-size: 13px; color: var(--deep); min-height: 34px; }
-    .card-price { font-weight: 900; color: var(--blue); margin: 6px 0; font-size: 13px; }
+    .card-body { padding: 8px; text-align: center; }
+    .card-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--deep);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .price-pill {
+      background: linear-gradient(180deg, #0975b0 0%, #044670 100%);
+      color: #ffe38e;
+      font-weight: 900;
+      font-size: 13px;
+      border-radius: 10px;
+      padding: 4px 8px;
+      margin: 6px 0;
+      border: 1px solid #79ccf2;
+    }
     .btn {
       border: 0;
-      border-radius: 12px;
-      padding: 9px 12px;
+      border-radius: 11px;
+      padding: 8px 11px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
-      background: var(--blue);
+      background: linear-gradient(180deg, #0b7ec0, #065382);
       color: #fff;
     }
     .btn.ok { background: var(--ok); color: #fff; }
-    .btn.warn { background: var(--warn); color: #fff; }
-    .btn.bad { background: var(--bad); color: #fff; }
     .btn.ghost { background: #e3f4fd; color: var(--deep); border: 1px solid #b5e2fa; }
+
     input, select {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 12px;
-      border: 1.5px solid #b8e3f8;
-      background: #fff;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1.5px solid #a8def8;
+      background: #ffffff;
       color: var(--deep);
       font-family: inherit;
       font-size: 13px;
@@ -149,17 +321,56 @@
       background: #f8fdff; border: 1px solid #cde9f7; border-radius: 14px; padding: 10px; margin-bottom: 8px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
+
+    /* Bottom Dock Bar matching reference image */
     .cart-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: linear-gradient(180deg, #075796, #043661);
-      border-top: 2px solid #fff;
-      padding: 10px 14px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, #086fa8 0%, #033d63 100%);
+      border-top: 2px solid #ffffff;
+      padding: 8px 12px;
       color: #fff;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      box-shadow: 0 -6px 18px rgba(2, 36, 61, 0.35);
+    }
+    .dock-actions {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
+    .dock-btn {
+      background: transparent;
+      border: 0;
+      color: #e6f7ff;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 6px;
+    }
+    .dock-btn span.ico { font-size: 17px; line-height: 1; }
+    .cart-cta {
+      background: linear-gradient(180deg, #fff0b3 0%, #f1be42 60%, #c68818 100%);
+      color: var(--deep);
+      border: 1.5px solid #fff7d6;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
     .modal-bg {
       position: fixed; inset: 0; z-index: 60; background: rgba(2,31,58,.65);
       display: none; align-items: center; justify-content: center; padding: 12px;
@@ -169,79 +380,121 @@
       width: min(520px, 100%); max-height: 88vh; overflow-y: auto;
       background: #f7fcff; border: 2px solid #fff; border-radius: 20px; padding: 14px;
     }
-    .status-msg {
-      font-size: 12px; font-weight: 800; margin-top: 8px; line-height: 1.6;
-    }
+    .status-msg { font-size: 12px; font-weight: 800; margin-top: 8px; line-height: 1.6; }
   </style>
 </head>
 <body>
 <header class="wrap">
   <div class="head">
-    <div class="brand-main">FRESHLY</div>
-    <div class="brand-sub">PREMIER BEVERIDGE CO</div>
-    <div class="brand-tag">Good Drinks... Good Mood</div>
-
-    <div class="top-meta" id="langBar">
-      <button class="pill active" data-lang="ar" onclick="setLang('ar')">العربية</button>
-      <button class="pill" data-lang="en" onclick="setLang('en')">English</button>
-      <button class="pill" data-lang="de" onclick="setLang('de')">Deutsch</button>
-      <button class="pill" data-lang="fr" onclick="setLang('fr')">Français</button>
-      <button class="pill" data-lang="ru" onclick="setLang('ru')">Русский</button>
+    <div class="top-bars-row">
+      <div class="top-meta" id="langBar">
+        <button class="pill" data-lang="ar" onclick="setLang('ar')">العربية</button>
+        <button class="pill active" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="pill" data-lang="de" onclick="setLang('de')">DE</button>
+        <button class="pill" data-lang="fr" onclick="setLang('fr')">FR</button>
+        <button class="pill" data-lang="ru" onclick="setLang('ru')">RU</button>
+      </div>
     </div>
 
-    <div class="top-meta" id="currBar">
-      <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
-      <button class="pill" data-curr="USD" onclick="setCurr('USD')">USD</button>
-      <button class="pill" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
+    <div class="brand-lockup">
+      <svg class="brand-cup-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M16 20H48L43 54C42.7 56.2 40.8 58 38.5 58H25.5C23.2 58 21.3 56.2 21 54L16 20Z" fill="#f7cf62" stroke="#5e3b05" stroke-width="2.5"/>
+        <path d="M13 16H51L49 21H15L13 16Z" fill="#ffe99e" stroke="#5e3b05" stroke-width="2.2"/>
+        <path d="M36 16L43 5" stroke="#ffe99e" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-main">FRESHLY</div>
+      <div class="brand-sub">PREMIER BEVERIDGE CO</div>
+    </div>
+
+    <div class="hero-controls">
+      <div class="top-meta" id="currBar">
+        <button class="pill active" data-curr="EGP" onclick="setCurr('EGP')">EGP</button>
+        <button class="pill" data-curr="USD" onclick="setCurr('USD')">USD</button>
+        <button class="pill" data-curr="EUR" onclick="setCurr('EUR')">EUR</button>
+      </div>
+      <div class="tagline-ribbon">Good Drinks... Good Mood</div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="panel">
-    <input id="searchInput" type="search" placeholder="ابحث عن مشروب أو طبق فاكهة..." oninput="renderMenu()">
+    <input id="searchInput" type="search" placeholder="Search for a drink or fruit platter..." oninput="renderMenu()">
+
+    <div class="filters" id="categoryFilters"></div>
+
     <section class="offers-wrap" id="dailyOffersSection">
-      <h2 class="offers-title" id="dailyOffersTitle">✨ عروض اليوم</h2>
+      <div class="section-banner-wrap">
+        <div class="section-banner">
+          <h2 id="dailyOffersTitle">★ Today's Offers</h2>
+          <small id="dailyOffersSub">Special prices for a limited time</small>
+        </div>
+      </div>
       <div class="offers-grid" id="dailyOffersGrid"></div>
     </section>
-    <div class="filters" id="categoryFilters"></div>
+
     <div class="grid" id="menuGrid"></div>
   </section>
 
   <section class="panel" id="orderTrackingSection" style="display:none;">
-    <h3 id="trackingTitle" style="margin:0 0 8px;">📡 متابعة حالة طلبك</h3>
+    <h3 id="trackingTitle" style="margin:0 0 8px;">📡 Order Status Tracking</h3>
     <div id="orderTrackingBox"></div>
   </section>
 </main>
 
 <div class="cart-bar">
   <div>
-    <div id="cartCountLabel" style="font-weight:900;font-size:13px;">السلة: 0 صنف</div>
-    <div id="cartTotalLabel" style="font-size:12px;color:#ffe79e;">الإجمالي: 0 ج.م</div>
+    <div id="cartCountLabel" style="font-weight:900;font-size:12.5px;">Cart: 0 items</div>
+    <div id="cartTotalLabel" style="font-size:12px;color:#ffe79e;font-weight:800;">Total: 0 EGP</div>
   </div>
-  <button class="btn" id="openCartBtn" style="background:linear-gradient(145deg,#ffe8a8,#f3b83e);color:#063d70;" onclick="openCartModal()">عرض السلة وإرسال الطلب</button>
+
+  <div class="dock-actions">
+    <button class="dock-btn" onclick="selectCat('all'); window.scrollTo({top:0,behavior:'smooth'});">
+      <span class="ico">🏠</span>
+      <span id="dockHome">Home</span>
+    </button>
+    <button class="dock-btn" onclick="openTrackingModal()">
+      <span class="ico">🕒</span>
+      <span id="dockTrack">Track</span>
+    </button>
+    <button class="dock-btn" onclick="openAboutModal()">
+      <span class="ico">ℹ️</span>
+      <span id="dockAbout">About</span>
+    </button>
+    <button class="cart-cta" id="openCartBtn" onclick="openCartModal()">🛒 View Cart</button>
+  </div>
 </div>
 
 <div class="modal-bg" id="cartModal">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong id="cartModalTitle">سلة الطلب</strong>
+      <strong id="cartModalTitle">Your Order Cart</strong>
       <button class="btn ghost" onclick="closeCartModal()">✕</button>
     </div>
     <div id="cartLinesBox"></div>
     <div id="cartModalTotal" style="font-weight:900;font-size:15px;margin:10px 0;"></div>
 
-    <label id="roomLabel" style="font-size:12px;font-weight:800;">رقم الغرفة / الطاولة أو الاسم *</label>
-    <input id="customerRoomInput" placeholder="مثال: غرفة 105 أو طاولة 3">
+    <label id="roomLabel" style="font-size:12px;font-weight:800;">Room / Table Number or Name *</label>
+    <input id="customerRoomInput" placeholder="e.g. Room 105 or Table 3">
 
-    <label id="noteLabel" style="font-size:12px;font-weight:800;">ملاحظات الطلب (سكر / ثلج / حجم)</label>
-    <input id="customerNoteInput" placeholder="مثال: سكر خفيف، ثلج وسط">
+    <label id="noteLabel" style="font-size:12px;font-weight:800;">Order Notes (Sugar / Ice / Size)</label>
+    <input id="customerNoteInput" placeholder="e.g. Light sugar, medium ice">
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-      <button class="btn ok" id="sendOrderBtn" style="flex:1;" onclick="sendPublicOrder()">إرسال الطلب الآن</button>
-      <button class="btn ghost" id="clearCartBtn" onclick="clearPublicCart()">تفريغ السلة</button>
+      <button class="btn ok" id="sendOrderBtn" style="flex:1;" onclick="sendPublicOrder()">Send Order Now</button>
+      <button class="btn ghost" id="clearCartBtn" onclick="clearPublicCart()">Clear Cart</button>
     </div>
     <div id="orderSubmitStatus" class="status-msg"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="infoModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="infoModalTitle">FRESHLY · PREMIER BEVERIDGE CO</strong>
+      <button class="btn ghost" onclick="closeInfoModal()">✕</button>
+    </div>
+    <div id="infoModalBody" style="font-size:13px;line-height:1.7;"></div>
   </div>
 </div>
 
@@ -257,15 +510,15 @@ const FRESHLY_FIREBASE_CONFIG = {
 };
 
 const CATEGORIES = [
-  { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshake", de: "Milchshake", fr: "Milkshake", ru: "Милкшейк" } },
+  { id: "milkshake", names: { ar: "ميلك شيك", en: "Milkshakes", de: "Milchshakes", fr: "Milkshakes", ru: "Милкшейки" } },
   { id: "iced_coffee", names: { ar: "آيس كوفي", en: "Iced Coffee", de: "Eiskaffee", fr: "Café Glacé", ru: "Айс Кофе" } },
   { id: "fresh_juice", names: { ar: "عصائر فريش", en: "Fresh Juices", de: "Frische Säfte", fr: "Jus Frais", ru: "Свежие соки" } },
   { id: "fruit_platters", names: { ar: "أطباق فاكهة فريش", en: "Fruit Platters", de: "Obstteller", fr: "Assiettes Fruits", ru: "Фруктовые тарелки" } },
   { id: "matcha", names: { ar: "الماتشا", en: "Matcha", de: "Matcha", fr: "Matcha", ru: "Матча" } },
   { id: "frappe", names: { ar: "فرابيه", en: "Frappe", de: "Frappé", fr: "Frappé", ru: "Фраппе" } },
   { id: "iced_tea", names: { ar: "آيس تي", en: "Iced Tea", de: "Eistee", fr: "Thé Glacé", ru: "Айс Ти" } },
-  { id: "smoothie", names: { ar: "سموزي", en: "Smoothie", de: "Smoothie", fr: "Smoothie", ru: "Смузи" } },
-  { id: "mojito", names: { ar: "موهيتو", en: "Mojito", de: "Mojito", fr: "Mojito", ru: "Мохито" } },
+  { id: "smoothie", names: { ar: "سموزي", en: "Smoothies", de: "Smoothies", fr: "Smoothies", ru: "Смузи" } },
+  { id: "mojito", names: { ar: "موهيتو", en: "Mojitos", de: "Mojitos", fr: "Mojitos", ru: "Мохито" } },
   { id: "hot_drinks", names: { ar: "مشروبات ساخنة", en: "Hot Drinks", de: "Heißgetränke", fr: "Boissons Chaudes", ru: "Горячие напитки" } },
   { id: "soft_drinks", names: { ar: "سوفت درينكس", en: "Soft Drinks", de: "Softdrinks", fr: "Boissons Fraîches", ru: "Напитки" } },
   { id: "asian_drinks", names: { ar: "مشروبات آسيوية", en: "Asian Drinks", de: "Asiatische Getränke", fr: "Boissons Asiatiques", ru: "Азиатские напитки" } },
@@ -392,36 +645,6 @@ const ITEMS = [
 }));
 
 const I18N = {
-  ar: {
-    all: "الكل",
-    searchPh: "ابحث عن مشروب أو طبق فاكهة...",
-    addBtn: "+ أضف للطلب",
-    cartPrefix: "السلة: ",
-    itemUnit: "صنف",
-    totalPrefix: "الإجمالي: ",
-    openCart: "عرض السلة وإرسال الطلب",
-    cartTitle: "سلة الطلب",
-    emptyCart: "السلة فارغة حالياً.",
-    roomLabel: "رقم الغرفة / الطاولة أو الاسم *",
-    roomPh: "مثال: غرفة 105 أو طاولة 3",
-    noteLabel: "ملاحظات الطلب (سكر / ثلج / حجم)",
-    notePh: "مثال: سكر خفيف، ثلج وسط",
-    sendBtn: "إرسال الطلب الآن",
-    clearBtn: "تفريغ السلة",
-    trackingTitle: "📡 متابعة حالة طلبك",
-    statusLabel: "حالة الطلب: ",
-    stPending: "قيد التحضير / معلق",
-    stDelivered: "تم التقديم / مكتمل ✔",
-    stCancelled: "ملغي",
-    errNoItem: "اختر صنفاً واحداً على الأقل قبل الإرسال.",
-    errNoCustomer: "من فضلك اكتب رقم الغرفة أو الطاولة أو الاسم.",
-    errNoDb: "تعذر الاتصال بقاعدة البيانات حالياً.",
-    sending: "جارٍ إرسال الطلب...",
-    sentOk: "تم إرسال طلبك بنجاح! رقم الطلب: ",
-    sendErr: "حدث خطأ أثناء إرسال الطلب: ",
-    sendErrFallback: "تحقق من اتصال الإنترنت وقواعد قاعدة البيانات",
-    egpSuffix: " ج.م"
-  },
   en: {
     all: "All",
     searchPh: "Search for a drink or fruit platter...",
@@ -429,7 +652,10 @@ const I18N = {
     cartPrefix: "Cart: ",
     itemUnit: "items",
     totalPrefix: "Total: ",
-    openCart: "View Cart & Place Order",
+    openCart: "🛒 View Cart",
+    dockHome: "Home",
+    dockTrack: "Track",
+    dockAbout: "About",
     cartTitle: "Your Order Cart",
     emptyCart: "Your cart is currently empty.",
     roomLabel: "Room / Table Number or Name *",
@@ -450,7 +676,60 @@ const I18N = {
     sentOk: "Your order has been sent! Order ID: ",
     sendErr: "Error sending order: ",
     sendErrFallback: "Check your internet connection and database rules",
-    egpSuffix: " EGP"
+    egpSuffix: " EGP",
+    categoryTitle: "Our Menu",
+    categorySub: "Choose your favorite drink",
+    dailyOffers: "★ Today's Offers",
+    dailyOffersSub: "Special prices for a limited time",
+    backCategories: "← All Categories",
+    offerTag: "Special Offer",
+    itemCountSuffix: "items",
+    aboutTitle: "About FRESHLY · PREMIER BEVERIDGE CO",
+    aboutBody: "FRESHLY — PREMIER BEVERIDGE CO · Hurghada, Egypt · Freshly prepared juices, smoothies, coffees, mojitos, and fruit platters.",
+    noTrackedYet: "No active order tracked yet. Place an order to track its live status."
+  },
+  ar: {
+    all: "الكل",
+    searchPh: "ابحث عن مشروب أو طبق فاكهة...",
+    addBtn: "+ أضف للطلب",
+    cartPrefix: "السلة: ",
+    itemUnit: "صنف",
+    totalPrefix: "الإجمالي: ",
+    openCart: "🛒 عرض السلة",
+    dockHome: "الرئيسية",
+    dockTrack: "تتبع",
+    dockAbout: "عن فريشلي",
+    cartTitle: "سلة الطلب",
+    emptyCart: "السلة فارغة حالياً.",
+    roomLabel: "رقم الغرفة / الطاولة أو الاسم *",
+    roomPh: "مثال: غرفة 105 أو طاولة 3",
+    noteLabel: "ملاحظات الطلب (سكر / ثلج / حجم)",
+    notePh: "مثال: سكر خفيف، ثلج وسط",
+    sendBtn: "إرسال الطلب الآن",
+    clearBtn: "تفريغ السلة",
+    trackingTitle: "📡 متابعة حالة طلبك",
+    statusLabel: "حالة الطلب: ",
+    stPending: "قيد التحضير / معلق",
+    stDelivered: "تم التقديم / مكتمل ✔",
+    stCancelled: "ملغي",
+    errNoItem: "اختر صنفاً واحداً على الأقل قبل الإرسال.",
+    errNoCustomer: "من فضلك اكتب رقم الغرفة أو الطاولة أو الاسم.",
+    errNoDb: "تعذر الاتصال بقاعدة البيانات حالياً.",
+    sending: "جارٍ إرسال الطلب...",
+    sentOk: "تم إرسال طلبك بنجاح! رقم الطلب: ",
+    sendErr: "حدث خطأ أثناء إرسال الطلب: ",
+    sendErrFallback: "تحقق من اتصال الإنترنت وقواعد قاعدة البيانات",
+    egpSuffix: " ج.م",
+    categoryTitle: "قائمتنا",
+    categorySub: "اختر مشروبك المفضل",
+    dailyOffers: "★ عروض اليوم",
+    dailyOffersSub: "أسعار مميزة لفترة محدودة",
+    backCategories: "← كل الأقسام",
+    offerTag: "عرض خاص",
+    itemCountSuffix: "صنف",
+    aboutTitle: "عن فريشلي · PREMIER BEVERIDGE CO",
+    aboutBody: "فريشلي — PREMIER BEVERIDGE CO · الغردقة، مصر · عصائر طازجة، سموزي، قهوة، موهيتو، وأطباق فاكهة فريش.",
+    noTrackedYet: "لا يوجد طلب نشط حالياً. أرسل طلباً لمتابعة حالته مباشرة."
   },
   de: {
     all: "Alle",
@@ -459,7 +738,10 @@ const I18N = {
     cartPrefix: "Warenkorb: ",
     itemUnit: "Artikel",
     totalPrefix: "Gesamt: ",
-    openCart: "Warenkorb & Bestellen",
+    openCart: "🛒 Warenkorb",
+    dockHome: "Start",
+    dockTrack: "Status",
+    dockAbout: "Info",
     cartTitle: "Bestellübersicht",
     emptyCart: "Ihr Warenkorb ist derzeit leer.",
     roomLabel: "Zimmer- / Tischnummer oder Name *",
@@ -480,7 +762,17 @@ const I18N = {
     sentOk: "Bestellung erfolgreich gesendet! Bestell-Nr.: ",
     sendErr: "Fehler beim Senden der Bestellung: ",
     sendErrFallback: "Internetverbindung und Datenbankregeln prüfen",
-    egpSuffix: " EGP"
+    egpSuffix: " EGP",
+    categoryTitle: "Unser Menü",
+    categorySub: "Wählen Sie Ihr Lieblingsgetränk",
+    dailyOffers: "★ Tagesangebote",
+    dailyOffersSub: "Sonderpreise für begrenzte Zeit",
+    backCategories: "← Alle Kategorien",
+    offerTag: "Angebot",
+    itemCountSuffix: "Artikel",
+    aboutTitle: "Über FRESHLY · PREMIER BEVERIDGE CO",
+    aboutBody: "FRESHLY — PREMIER BEVERIDGE CO · Hurghada, Ägypten · Frische Säfte, Smoothies, Kaffee, Mojitos und Obstteller.",
+    noTrackedYet: "Noch keine aktive Bestellung zur Verfolgung."
   },
   fr: {
     all: "Tout",
@@ -489,7 +781,10 @@ const I18N = {
     cartPrefix: "Panier : ",
     itemUnit: "articles",
     totalPrefix: "Total : ",
-    openCart: "Voir le panier et commander",
+    openCart: "🛒 Panier",
+    dockHome: "Accueil",
+    dockTrack: "Suivi",
+    dockAbout: "À propos",
     cartTitle: "Votre panier",
     emptyCart: "Votre panier est vide pour le moment.",
     roomLabel: "Numéro de chambre / table ou nom *",
@@ -510,7 +805,17 @@ const I18N = {
     sentOk: "Commande envoyée avec succès ! N° : ",
     sendErr: "Erreur lors de l'envoi : ",
     sendErrFallback: "Vérifiez la connexion internet et les règles de la base",
-    egpSuffix: " EGP"
+    egpSuffix: " EGP",
+    categoryTitle: "Notre Menu",
+    categorySub: "Choisissez votre boisson préférée",
+    dailyOffers: "★ Offres du jour",
+    dailyOffersSub: "Prix spéciaux pour une durée limitée",
+    backCategories: "← Toutes les catégories",
+    offerTag: "Offre",
+    itemCountSuffix: "articles",
+    aboutTitle: "À propos de FRESHLY · PREMIER BEVERIDGE CO",
+    aboutBody: "FRESHLY — PREMIER BEVERIDGE CO · Hurghada, Égypte · Jus frais, smoothies, cafés, mojitos et plateaux de fruits.",
+    noTrackedYet: "Aucune commande active à suivre pour le moment."
   },
   ru: {
     all: "Все",
@@ -519,7 +824,10 @@ const I18N = {
     cartPrefix: "Корзина: ",
     itemUnit: "шт.",
     totalPrefix: "Итого: ",
-    openCart: "Корзина и оформление",
+    openCart: "🛒 Корзина",
+    dockHome: "Меню",
+    dockTrack: "Статус",
+    dockAbout: "О нас",
     cartTitle: "Ваш заказ",
     emptyCart: "Ваша корзина пока пуста.",
     roomLabel: "Номер комнаты / стола или имя *",
@@ -540,12 +848,22 @@ const I18N = {
     sentOk: "Заказ успешно отправлен! Номер заказа: ",
     sendErr: "Ошибка при отправке заказа: ",
     sendErrFallback: "Проверьте интернет и правила базы данных",
-    egpSuffix: " EGP"
+    egpSuffix: " EGP",
+    categoryTitle: "Наше Меню",
+    categorySub: "Выберите любимый напиток",
+    dailyOffers: "★ Предложения дня",
+    dailyOffersSub: "Специальные цены на ограниченное время",
+    backCategories: "← Все категории",
+    offerTag: "Акция",
+    itemCountSuffix: "товаров",
+    aboutTitle: "О FRESHLY · PREMIER BEVERIDGE CO",
+    aboutBody: "FRESHLY — PREMIER BEVERIDGE CO · Хургада, Египет · Свежие соки, смузи, кофе, мохито и фруктовые тарелки.",
+    noTrackedYet: "Нет активного заказа для отслеживания."
   }
 };
 
 function t(key) {
-  return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key;
+  return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
 }
 
 function getItemName(item) {
@@ -554,18 +872,14 @@ function getItemName(item) {
   return item.names[lang] || item.names.en || item.names.ar;
 }
 
-Object.assign(I18N, {
-  ar: { ...I18N.ar, categoryTitle: "تصفح الأقسام", dailyOffers: "✨ عروض اليوم", backCategories: "← كل الأقسام", offerTag: "عرض اليوم", itemCountSuffix: "صنف" },
-  en: { ...I18N.en, categoryTitle: "Browse Categories", dailyOffers: "✨ Today's Offers", backCategories: "← All Categories", offerTag: "Today's Offer", itemCountSuffix: "items" },
-  de: { ...I18N.de, categoryTitle: "Kategorien entdecken", dailyOffers: "✨ Tagesangebote", backCategories: "← Alle Kategorien", offerTag: "Tagesangebot", itemCountSuffix: "Artikel" },
-  fr: { ...I18N.fr, categoryTitle: "Parcourir les catégories", dailyOffers: "✨ Offres du jour", backCategories: "← Toutes les catégories", offerTag: "Offre du jour", itemCountSuffix: "articles" },
-  ru: { ...I18N.ru, categoryTitle: "Категории", dailyOffers: "✨ Предложения дня", backCategories: "← Все категории", offerTag: "Предложение дня", itemCountSuffix: "товаров" }
-});
-const DAILY_OFFER_IDS = new Set(["ic_pistachio","ic_caramel","ic_chocolate","fp_large","sm_taste_of_love","hd_hot_matcha","hd_hot_chocolate","en_mix_mango","en_mix_hazelnut","en_mix_classic"]);
+const DAILY_OFFER_IDS = new Set([
+  "fj_orange", "sm_mango", "ms_strawberry", "ms_pineapple",
+  "sm_kiwi_lemon_mint", "fj_banana_milk", "ms_chocolate", "fp_large"
+]);
 ITEMS.forEach(item => { item.special = DAILY_OFFER_IDS.has(item.id); });
 
 const FX = { USD: 50, EUR: 54 };
-let lang = "ar";
+let lang = "en";
 let curr = "EGP";
 let activeCat = "all";
 let cart = [];
@@ -591,6 +905,9 @@ function moneyText(priceEGP) {
 function applyStaticTranslations() {
   document.getElementById("searchInput").placeholder = t("searchPh");
   document.getElementById("openCartBtn").textContent = t("openCart");
+  document.getElementById("dockHome").textContent = t("dockHome");
+  document.getElementById("dockTrack").textContent = t("dockTrack");
+  document.getElementById("dockAbout").textContent = t("dockAbout");
   document.getElementById("cartModalTitle").textContent = t("cartTitle");
   document.getElementById("roomLabel").textContent = t("roomLabel");
   document.getElementById("customerRoomInput").placeholder = t("roomPh");
@@ -599,6 +916,8 @@ function applyStaticTranslations() {
   document.getElementById("sendOrderBtn").textContent = t("sendBtn");
   document.getElementById("clearCartBtn").textContent = t("clearBtn");
   document.getElementById("trackingTitle").textContent = t("trackingTitle");
+  document.getElementById("dailyOffersTitle").textContent = t("dailyOffers");
+  document.getElementById("dailyOffersSub").textContent = t("dailyOffersSub");
 }
 
 function setLang(l) {
@@ -636,11 +955,20 @@ function renderCategories() {
       return `
         <button class="category-card" onclick="selectCat('${c.id}')">
           <img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${representative ? representative.defaultImage : "images/fallback.svg"}';">
-          <strong>${c.names[lang] || c.names.en || c.names.ar}</strong>
-          <small>${count} ${t("itemCountSuffix")}</small>
+          <div class="category-card-footer">
+            <strong>${c.names[lang] || c.names.en || c.names.ar}</strong>
+            <small>${count} ${t("itemCountSuffix")}</small>
+          </div>
         </button>`;
     }).join("");
-    holder.innerHTML = `<h2 class="offers-title">${t("categoryTitle")}</h2><div class="category-grid">${cards}</div>`;
+    holder.innerHTML = `
+      <div class="section-banner-wrap">
+        <div class="section-banner">
+          <h2>${t("categoryTitle")}</h2>
+          <small>${t("categorySub")}</small>
+        </div>
+      </div>
+      <div class="category-grid">${cards}</div>`;
   } else {
     holder.innerHTML = `<button class="btn ghost category-back" onclick="selectCat('all')">${t("backCategories")}</button>`;
   }
@@ -649,16 +977,15 @@ function renderCategories() {
 function renderOfferCards() {
   const offers = ITEMS.filter(item => item.special);
   const label = t("offerTag");
-  document.getElementById("dailyOffersTitle").textContent = t("dailyOffers");
   document.getElementById("dailyOffersGrid").innerHTML = offers.map(item => {
     const title = getItemName(item);
     return `
       <div class="card offer-card">
+        <span class="offer-badge">${label}</span>
         <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
         <div class="card-body">
-          <span class="offer-ribbon">${label}</span>
           <div class="card-title">${title}</div>
-          <div class="card-price">${moneyText(item.priceEGP)}</div>
+          <div class="price-pill">${moneyText(item.priceEGP)}</div>
           <button class="btn" style="width:100%;" onclick="addItem('${item.id}')">${t("addBtn")}</button>
         </div>
       </div>`;
@@ -685,17 +1012,18 @@ function renderMenu() {
     const title = getItemName(item);
     return `
       <div class="card ${item.special ? "offer-card" : ""}">
+        ${item.special ? `<span class="offer-badge">${t("offerTag")}</span>` : ""}
         <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
         <div class="card-body">
-          ${item.special ? `<span class="offer-ribbon">${t("offerTag")}</span>` : ""}
           <div class="card-title">${title}</div>
-          <div class="card-price">${moneyText(item.priceEGP)}</div>
+          <div class="price-pill">${moneyText(item.priceEGP)}</div>
           <button class="btn" style="width:100%;" onclick="addItem('${item.id}')">${addLabel}</button>
         </div>
       </div>
     `;
   }).join("");
 }
+
 function addItem(itemId) {
   const item = ITEMS.find(i => i.id === itemId);
   if (!item) return;
@@ -749,6 +1077,25 @@ function openCartModal() {
 
 function closeCartModal() {
   document.getElementById("cartModal").classList.remove("open");
+}
+
+function openTrackingModal() {
+  const sec = document.getElementById("orderTrackingSection");
+  sec.style.display = "block";
+  if (!lastTrackedOrderId) {
+    document.getElementById("orderTrackingBox").innerHTML = `<div class="list-item">${t("noTrackedYet")}</div>`;
+  }
+  sec.scrollIntoView({ behavior: "smooth" });
+}
+
+function openAboutModal() {
+  document.getElementById("infoModalTitle").textContent = t("aboutTitle");
+  document.getElementById("infoModalBody").textContent = t("aboutBody");
+  document.getElementById("infoModal").classList.add("open");
+}
+
+function closeInfoModal() {
+  document.getElementById("infoModal").classList.remove("open");
 }
 
 function renderCartModal() {
