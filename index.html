@@ -80,23 +80,19 @@
       margin-bottom: 14px;
       box-shadow: 0 8px 20px rgba(6,79,120,.16);
     }
-    .filters {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .filters button {
-      border: 1px solid #a9e7ff;
-      background: #fff;
-      color: var(--deep);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .filters button.active {
-      background: linear-gradient(145deg, #ffe8a8, #f3b83e);
-    }
+    .filters { margin: 8px 0 12px; }
+    .category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .category-card { border:1.5px solid #b9e8f7; border-radius:17px; overflow:hidden; background:linear-gradient(155deg,#fff,#e8f9ff); color:var(--deep); box-shadow:0 5px 14px rgba(6,79,120,.12); cursor:pointer; text-align:center; padding:0 0 10px; }
+    .category-card img { width:100%; aspect-ratio:1.65; object-fit:cover; background:linear-gradient(145deg,#d9f5ff,#fff); display:block; }
+    .category-card strong { display:block; padding:9px 6px 2px; font-size:13px; }
+    .category-card small { color:#3783a5; font-weight:700; font-size:11px; }
+    .category-back { margin:0 0 10px; display:inline-flex; align-items:center; gap:6px; }
+    .offers-wrap { margin:8px 0 16px; }
+    .offers-title { color:#07517f; font-size:17px; font-weight:900; margin:0 0 9px; display:flex; align-items:center; gap:7px; }
+    .offers-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .offer-card { border:1.5px solid #f2c65e; box-shadow:0 5px 14px rgba(6,79,120,.13); }
+    .offer-ribbon { display:inline-block; background:linear-gradient(145deg,#ffe8a8,#f3b83e); color:#063d70; border-radius:999px; padding:3px 8px; font-size:10px; font-weight:900; margin-bottom:5px; }
+    .category-empty { padding:12px; color:#376b87; font-weight:700; text-align:center; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -204,6 +200,10 @@
 <main class="wrap">
   <section class="panel">
     <input id="searchInput" type="search" placeholder="ابحث عن مشروب أو طبق فاكهة..." oninput="renderMenu()">
+    <section class="offers-wrap" id="dailyOffersSection">
+      <h2 class="offers-title" id="dailyOffersTitle">✨ عروض اليوم</h2>
+      <div class="offers-grid" id="dailyOffersGrid"></div>
+    </section>
     <div class="filters" id="categoryFilters"></div>
     <div class="grid" id="menuGrid"></div>
   </section>
@@ -554,6 +554,16 @@ function getItemName(item) {
   return item.names[lang] || item.names.en || item.names.ar;
 }
 
+Object.assign(I18N, {
+  ar: { ...I18N.ar, categoryTitle: "تصفح الأقسام", dailyOffers: "✨ عروض اليوم", backCategories: "← كل الأقسام", offerTag: "عرض اليوم", itemCountSuffix: "صنف" },
+  en: { ...I18N.en, categoryTitle: "Browse Categories", dailyOffers: "✨ Today's Offers", backCategories: "← All Categories", offerTag: "Today's Offer", itemCountSuffix: "items" },
+  de: { ...I18N.de, categoryTitle: "Kategorien entdecken", dailyOffers: "✨ Tagesangebote", backCategories: "← Alle Kategorien", offerTag: "Tagesangebot", itemCountSuffix: "Artikel" },
+  fr: { ...I18N.fr, categoryTitle: "Parcourir les catégories", dailyOffers: "✨ Offres du jour", backCategories: "← Toutes les catégories", offerTag: "Offre du jour", itemCountSuffix: "articles" },
+  ru: { ...I18N.ru, categoryTitle: "Категории", dailyOffers: "✨ Предложения дня", backCategories: "← Все категории", offerTag: "Предложение дня", itemCountSuffix: "товаров" }
+});
+const DAILY_OFFER_IDS = new Set(["ic_pistachio","ic_caramel","ic_chocolate","fp_large","sm_taste_of_love","hd_hot_matcha","hd_hot_chocolate","en_mix_mango","en_mix_hazelnut","en_mix_classic"]);
+ITEMS.forEach(item => { item.special = DAILY_OFFER_IDS.has(item.id); });
+
 const FX = { USD: 50, EUR: 54 };
 let lang = "ar";
 let curr = "EGP";
@@ -616,14 +626,55 @@ function selectCat(catId) {
 }
 
 function renderCategories() {
-  const html = [`<button class="${activeCat === "all" ? "active" : ""}" onclick="selectCat('all')">${t("all")}</button>`]
-    .concat(CATEGORIES.map(c => `<button class="${activeCat === c.id ? "active" : ""}" onclick="selectCat('${c.id}')">${c.names[lang] || c.names.en || c.names.ar}</button>`));
-  document.getElementById("categoryFilters").innerHTML = html.join("");
+  const holder = document.getElementById("categoryFilters");
+  const q = (document.getElementById("searchInput").value || "").trim();
+  if (activeCat === "all" && !q) {
+    const cards = CATEGORIES.map(c => {
+      const representative = ITEMS.find(item => item.categoryId === c.id);
+      const count = ITEMS.filter(item => item.categoryId === c.id).length;
+      const image = representative ? representative.image : "images/fallback.svg";
+      return `
+        <button class="category-card" onclick="selectCat('${c.id}')">
+          <img src="${image}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${representative ? representative.defaultImage : "images/fallback.svg"}';">
+          <strong>${c.names[lang] || c.names.en || c.names.ar}</strong>
+          <small>${count} ${t("itemCountSuffix")}</small>
+        </button>`;
+    }).join("");
+    holder.innerHTML = `<h2 class="offers-title">${t("categoryTitle")}</h2><div class="category-grid">${cards}</div>`;
+  } else {
+    holder.innerHTML = `<button class="btn ghost category-back" onclick="selectCat('all')">${t("backCategories")}</button>`;
+  }
+}
+
+function renderOfferCards() {
+  const offers = ITEMS.filter(item => item.special);
+  const label = t("offerTag");
+  document.getElementById("dailyOffersTitle").textContent = t("dailyOffers");
+  document.getElementById("dailyOffersGrid").innerHTML = offers.map(item => {
+    const title = getItemName(item);
+    return `
+      <div class="card offer-card">
+        <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
+        <div class="card-body">
+          <span class="offer-ribbon">${label}</span>
+          <div class="card-title">${title}</div>
+          <div class="card-price">${moneyText(item.priceEGP)}</div>
+          <button class="btn" style="width:100%;" onclick="addItem('${item.id}')">${t("addBtn")}</button>
+        </div>
+      </div>`;
+  }).join("");
 }
 
 function renderMenu() {
-  renderCategories();
   const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const showHome = activeCat === "all" && !q;
+  document.getElementById("dailyOffersSection").style.display = showHome ? "block" : "none";
+  renderCategories();
+  if (showHome) {
+    renderOfferCards();
+    document.getElementById("menuGrid").innerHTML = "";
+    return;
+  }
   const filtered = ITEMS.filter(item => {
     const catMatch = activeCat === "all" || item.categoryId === activeCat;
     const textMatch = !q || (item.names.ar + " " + item.names.en + " " + item.id).toLowerCase().includes(q);
@@ -633,9 +684,10 @@ function renderMenu() {
   document.getElementById("menuGrid").innerHTML = filtered.map(item => {
     const title = getItemName(item);
     return `
-      <div class="card">
+      <div class="card ${item.special ? "offer-card" : ""}">
         <img src="${item.image}" alt="${title}" loading="lazy" onerror="this.onerror=null;this.src='${item.defaultImage}';">
         <div class="card-body">
+          ${item.special ? `<span class="offer-ribbon">${t("offerTag")}</span>` : ""}
           <div class="card-title">${title}</div>
           <div class="card-price">${moneyText(item.priceEGP)}</div>
           <button class="btn" style="width:100%;" onclick="addItem('${item.id}')">${addLabel}</button>
@@ -644,7 +696,6 @@ function renderMenu() {
     `;
   }).join("");
 }
-
 function addItem(itemId) {
   const item = ITEMS.find(i => i.id === itemId);
   if (!item) return;
